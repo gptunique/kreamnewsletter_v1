@@ -1,7 +1,12 @@
-import { chromium, Browser, Page } from "playwright";
+import { chromium } from "playwright-extra";
+import StealthPlugin from "puppeteer-extra-plugin-stealth";
+import { Browser, Page } from "playwright";
 import fs from "fs/promises";
 import path from "path";
 import { upsertProduct, insertRanking, saveDailySnapshot, getProductByKreamId } from "./db";
+
+// Stealth 플러그인 적용 (봇 감지 우회)
+chromium.use(StealthPlugin());
 
 interface ProductData {
   kreamId?: string;
@@ -14,6 +19,14 @@ interface ProductData {
   wishCount?: number;
   tradeVolume?: string;
   rank: number;
+}
+
+/**
+ * 랜덤 대기 시간 (사람처럼 행동)
+ */
+function randomDelay(min: number = 1000, max: number = 3000): Promise<void> {
+  const delay = Math.floor(Math.random() * (max - min + 1)) + min;
+  return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
 /**
@@ -40,17 +53,42 @@ export async function scrapeMockData(): Promise<ProductData[]> {
 
 /**
  * 실시간 가격 조회 모드: product_images.json 기반 KREAM 검색
+ * Stealth 플러그인 적용으로 봇 감지 우회
  */
 export async function scrapeRealtimeData(): Promise<ProductData[]> {
   const dataPath = path.join(process.cwd(), "data", "product_images.json");
   const fileContent = await fs.readFile(dataPath, "utf-8");
   const data = JSON.parse(fileContent);
 
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  const browser = await chromium.launch({
+    headless: true,
+    args: [
+      "--disable-blink-features=AutomationControlled",
+      "--disable-dev-shm-usage",
+      "--no-sandbox",
+    ],
   });
+
+  const context = await browser.newContext({
+    userAgent:
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    viewport: { width: 1920, height: 1080 },
+    locale: "ko-KR",
+    timezoneId: "Asia/Seoul",
+    extraHTTPHeaders: {
+      "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
+      Referer: "https://kream.co.kr",
+    },
+  });
+
   const page = await context.newPage();
+
+  // navigator.webdriver 제거 (봇 감지 우회)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", {
+      get: () => undefined,
+    });
+  });
 
   const results: ProductData[] = [];
 
@@ -58,7 +96,9 @@ export async function scrapeRealtimeData(): Promise<ProductData[]> {
     try {
       const searchUrl = `https://kream.co.kr/search?keyword=${encodeURIComponent(product.name_ko)}`;
       await page.goto(searchUrl, { waitUntil: "networkidle", timeout: 30000 });
-      await page.waitForTimeout(2000);
+
+      // 랜덤 대기 (사람처럼 행동)
+      await randomDelay(2000, 4000);
 
       const productData = await page.evaluate(() => {
         const firstProduct = document.querySelector(".search_result_item, .item_inner, [class*=\"product\"]");
@@ -121,6 +161,9 @@ export async function scrapeRealtimeData(): Promise<ProductData[]> {
           rank: product.rank,
         });
       }
+
+      // 요청 간 랜덤 대기 (Rate Limit 회피)
+      await randomDelay(1500, 3000);
     } catch (error) {
       console.error(`Error scraping ${product.name_ko}:`, error);
       // 실패 시 기본값 사용
@@ -145,17 +188,44 @@ export async function scrapeRealtimeData(): Promise<ProductData[]> {
 
 /**
  * 인기 페이지 스크래핑 모드: KREAM 인기 페이지 직접 수집
+ * Stealth 플러그인 적용으로 봇 감지 우회
  */
 export async function scrapePopularPage(): Promise<ProductData[]> {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  const browser = await chromium.launch({
+    headless: true,
+    args: [
+      "--disable-blink-features=AutomationControlled",
+      "--disable-dev-shm-usage",
+      "--no-sandbox",
+    ],
   });
+
+  const context = await browser.newContext({
+    userAgent:
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    viewport: { width: 1920, height: 1080 },
+    locale: "ko-KR",
+    timezoneId: "Asia/Seoul",
+    extraHTTPHeaders: {
+      "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
+      Referer: "https://kream.co.kr",
+    },
+  });
+
   const page = await context.newPage();
+
+  // navigator.webdriver 제거 (봇 감지 우회)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", {
+      get: () => undefined,
+    });
+  });
 
   try {
     await page.goto("https://kream.co.kr/search?category_id=34", { waitUntil: "networkidle", timeout: 30000 });
-    await page.waitForTimeout(3000);
+
+    // 랜덤 대기 (사람처럼 행동)
+    await randomDelay(3000, 5000);
 
     const products = await page.evaluate(() => {
       const items = document.querySelectorAll(".search_result_item, .item_inner, [class*=\"product\"]");

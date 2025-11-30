@@ -38,3 +38,9 @@
 - [x] KREAM 사이트 실제 인기 제품 스크래핑하여 정확한 데이터 수집
 - [x] 시드 데이터 파일 업데이트 (브랜드명, 모델명, 가격 일치)
 - [x] 스크래핑 로직 개선 (정확한 셀렉터 사용)
+
+## Stealth Plugin Integration
+- [x] playwright-extra 및 puppeteer-extra-plugin-stealth 패키지 설치
+- [x] scraper.ts에 Stealth 플러그인 적용
+- [x] User-Agent 및 브라우저 설정 개선
+- [x] 랜덤 대기 시간 추가하여 봇 감지 우회
