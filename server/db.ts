@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, products } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -76,7 +76,6 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     throw error;
   }
 }
-
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) {
@@ -89,7 +88,22 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-import { products, rankings, dailySnapshots, InsertProduct, InsertRanking, InsertDailySnapshot } from "../drizzle/schema";
+/**
+ * 제품 썸네일 URL 업데이트
+ */
+export async function updateProductThumbnail(productId: number, thumbnailUrl: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db.update(products).set({ thumbnailUrl }).where(eq(products.id, productId));
+  return { success: true };
+}
+
+// TODO: add feature queries here as your schema grows.
+
+import { InsertProduct, InsertRanking, InsertDailySnapshot, rankings, dailySnapshots } from "../drizzle/schema";
 import { desc, and, sql } from "drizzle-orm";
 
 /**

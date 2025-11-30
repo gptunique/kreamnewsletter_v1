@@ -44,3 +44,9 @@
 - [x] scraper.ts에 Stealth 플러그인 적용
 - [x] User-Agent 및 브라우저 설정 개선
 - [x] 랜덤 대기 시간 추가하여 봇 감지 우회
+
+## Thumbnail Edit Feature
+- [x] 제품 썸네일 URL 업데이트 API 추가 (tRPC procedure)
+- [x] 관리자 전용 썸네일 수정 UI 구현 (카드에 편집 버튼 추가)
+- [x] 썸네일 URL 입력 다이얼로그 구현
+- [x] 권한 체크 (admin만 수정 가능)

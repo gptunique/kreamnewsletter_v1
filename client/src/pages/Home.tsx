@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { LayoutGrid, List, Loader2, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LayoutGrid, List, Loader2, RefreshCw, Edit } from "lucide-react";
 import { toast } from "sonner";
 
 type ViewMode = "card" | "table";
@@ -24,6 +28,7 @@ interface RankingItem {
 }
 
 export default function Home() {
+  const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const { data: rankings, isLoading, refetch } = trpc.rankings.latest.useQuery();
   const scrapeMutation = trpc.scraper.trigger.useMutation({
@@ -163,9 +168,9 @@ export default function Home() {
             </Button>
           </div>
         ) : viewMode === "card" ? (
-          <CardView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} />
+          <CardView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} isAdmin={user?.role === "admin"} onThumbnailUpdate={refetch} />
         ) : (
-          <TableView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} />
+          <TableView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} isAdmin={user?.role === "admin"} onThumbnailUpdate={refetch} />
         )}
       </main>
     </div>
@@ -177,11 +182,82 @@ interface ViewProps {
   getRankBadgeClass: (rank: number) => string;
   formatPrice: (price: number | null) => string;
   formatWishCount: (count: number | null) => string;
+  isAdmin?: boolean;
+  onThumbnailUpdate: () => void;
 }
 
-function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }: ViewProps) {
+function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate }: ViewProps) {
+  const [editingProduct, setEditingProduct] = useState<RankingItem | null>(null);
+  const [newThumbnailUrl, setNewThumbnailUrl] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const utils = trpc.useUtils();
+  const updateThumbnailMutation = trpc.products.updateThumbnail.useMutation({
+    onSuccess: () => {
+      toast.success("썸네일이 업데이트되었습니다!");
+      setDialogOpen(false);
+      setEditingProduct(null);
+      setNewThumbnailUrl("");
+      onThumbnailUpdate();
+    },
+    onError: (error) => {
+      toast.error(`업데이트 실패: ${error.message}`);
+    },
+  });
+
+  const handleEditClick = (item: RankingItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingProduct(item);
+    setNewThumbnailUrl(item.thumbnailUrl || "");
+    setDialogOpen(true);
+  };
+
+  const handleUpdateThumbnail = () => {
+    if (!editingProduct || !newThumbnailUrl) return;
+    updateThumbnailMutation.mutate({
+      productId: editingProduct.productId,
+      thumbnailUrl: newThumbnailUrl,
+    });
+  };
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>썸네일 이미지 수정</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>제품명</Label>
+              <p className="text-sm text-muted-foreground">{editingProduct?.nameKo}</p>
+            </div>
+            <div>
+              <Label htmlFor="thumbnail-url">썸네일 URL</Label>
+              <Input
+                id="thumbnail-url"
+                value={newThumbnailUrl}
+                onChange={(e) => setNewThumbnailUrl(e.target.value)}
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
+            {newThumbnailUrl && (
+              <div>
+                <Label>미리보기</Label>
+                <img src={newThumbnailUrl} alt="Preview" className="w-full h-48 object-cover rounded" />
+              </div>
+            )}
+            <Button
+              onClick={handleUpdateThumbnail}
+              disabled={updateThumbnailMutation.isPending || !newThumbnailUrl}
+              className="w-full"
+            >
+              {updateThumbnailMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              업데이트
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {rankings.map((item) => (
         <Card
           key={item.rankingId}
@@ -208,7 +284,19 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }:
               </div>
             </div>
             <div className="p-4">
-              <p className="text-sm text-muted-foreground mb-1">{item.brand}</p>
+              <div className="flex items-start justify-between mb-1">
+                <p className="text-sm text-muted-foreground">{item.brand}</p>
+                {isAdmin && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={(e) => handleEditClick(item, e)}
+                  >
+                    <Edit className="w-3 h-3" />
+                  </Button>
+                )}
+              </div>
               <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
                 {item.nameKo || item.name}
               </h3>
@@ -229,13 +317,82 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }:
           </CardContent>
         </Card>
       ))}
-    </div>
+      </div>
+    </>
   );
 }
 
-function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }: ViewProps) {
+function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate }: ViewProps) {
+  const [editingProduct, setEditingProduct] = useState<RankingItem | null>(null);
+  const [newThumbnailUrl, setNewThumbnailUrl] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const updateThumbnailMutation = trpc.products.updateThumbnail.useMutation({
+    onSuccess: () => {
+      toast.success("썸네일이 업데이트되었습니다!");
+      setDialogOpen(false);
+      setEditingProduct(null);
+      setNewThumbnailUrl("");
+      onThumbnailUpdate();
+    },
+    onError: (error) => {
+      toast.error(`업데이트 실패: ${error.message}`);
+    },
+  });
+
+  const handleEditClick = (item: RankingItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingProduct(item);
+    setNewThumbnailUrl(item.thumbnailUrl || "");
+    setDialogOpen(true);
+  };
+
+  const handleUpdateThumbnail = () => {
+    if (!editingProduct || !newThumbnailUrl) return;
+    updateThumbnailMutation.mutate({
+      productId: editingProduct.productId,
+      thumbnailUrl: newThumbnailUrl,
+    });
+  };
+
   return (
-    <div className="overflow-x-auto">
+    <>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>썸네일 이미지 수정</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>제품명</Label>
+              <p className="text-sm text-muted-foreground">{editingProduct?.nameKo}</p>
+            </div>
+            <div>
+              <Label htmlFor="thumbnail-url-table">썸네일 URL</Label>
+              <Input
+                id="thumbnail-url-table"
+                value={newThumbnailUrl}
+                onChange={(e) => setNewThumbnailUrl(e.target.value)}
+                placeholder="https://example.com/image.jpg"
+              />
+            </div>
+            {newThumbnailUrl && (
+              <div>
+                <Label>미리보기</Label>
+                <img src={newThumbnailUrl} alt="Preview" className="w-full h-48 object-cover rounded" />
+              </div>
+            )}
+            <Button
+              onClick={handleUpdateThumbnail}
+              disabled={updateThumbnailMutation.isPending || !newThumbnailUrl}
+              className="w-full"
+            >
+              {updateThumbnailMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              업데이트
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b border-border">
@@ -245,6 +402,7 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }
             <th className="text-right p-4 text-foreground font-semibold">가격</th>
             <th className="text-right p-4 text-foreground font-semibold">관심수</th>
             <th className="text-right p-4 text-foreground font-semibold">거래량</th>
+            {isAdmin && <th className="text-right p-4 text-foreground font-semibold">편집</th>}
           </tr>
         </thead>
         <tbody>
@@ -285,10 +443,23 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }
               <td className="p-4 text-right text-muted-foreground">
                 {item.tradeVolume || "-"}
               </td>
+              {isAdmin && (
+                <td className="p-4 text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={(e) => handleEditClick(item, e)}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
