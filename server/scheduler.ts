@@ -3,27 +3,61 @@ import { scrapeMockData, scrapeRealtimeData, scrapePopularPage, saveScrapedData 
 
 /**
  * 스케줄러 초기화
- * 매일 오전 9시에 자동으로 스크래핑 실행
+ * 실시간 가격 스크래핑을 주기적으로 실행
  */
 export function initScheduler() {
   // 매일 오전 9시에 실행 (한국 시간 기준)
   cron.schedule("0 9 * * *", async () => {
-    console.log("[Scheduler] Starting daily scraping at", new Date().toISOString());
-    
-    try {
-      // Mock 모드로 스크래핑 (실제 환경에서는 realtime 또는 popular 사용)
-      const data = await scrapeMockData();
-      const result = await saveScrapedData(data);
-      
-      console.log("[Scheduler] Scraping completed:", result);
-    } catch (error) {
-      console.error("[Scheduler] Scraping failed:", error);
-    }
+    await runScheduledScrape("daily-9am");
   }, {
     timezone: "Asia/Seoul"
   });
 
-  console.log("[Scheduler] Daily scraping scheduled at 9:00 AM (Asia/Seoul)");
+  // 매 6시간마다 실행 (오전 3시, 9시, 오후 3시, 9시)
+  cron.schedule("0 3,9,15,21 * * *", async () => {
+    await runScheduledScrape("every-6hours");
+  }, {
+    timezone: "Asia/Seoul"
+  });
+
+  console.log("[Scheduler] Real-time price scraping scheduled:");
+  console.log("  - Daily at 9:00 AM (Asia/Seoul)");
+  console.log("  - Every 6 hours at 3:00, 9:00, 15:00, 21:00 (Asia/Seoul)");
+}
+
+/**
+ * 스케줄된 스크래핑 실행 (재시도 로직 포함)
+ */
+async function runScheduledScrape(scheduleType: string, retryCount = 0): Promise<void> {
+  const maxRetries = 3;
+  const retryDelay = 5 * 60 * 1000; // 5분
+
+  console.log(`[Scheduler:${scheduleType}] Starting scraping at`, new Date().toISOString());
+  
+  try {
+    // 실시간 가격 스크래핑 실행
+    // 주의: Stealth 플러그인이 적용되어 있지만, 과도한 요청은 여전히 차단될 수 있음
+    const data = await scrapeRealtimeData();
+    const result = await saveScrapedData(data);
+    
+    console.log(`[Scheduler:${scheduleType}] Scraping completed successfully:`, {
+      count: result.count,
+      recordedAt: result.recordedAt,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error(`[Scheduler:${scheduleType}] Scraping failed (attempt ${retryCount + 1}/${maxRetries}):`, error);
+    
+    // 재시도 로직
+    if (retryCount < maxRetries) {
+      console.log(`[Scheduler:${scheduleType}] Retrying in ${retryDelay / 1000} seconds...`);
+      await new Promise(resolve => setTimeout(resolve, retryDelay));
+      await runScheduledScrape(scheduleType, retryCount + 1);
+    } else {
+      console.error(`[Scheduler:${scheduleType}] Max retries reached. Giving up.`);
+      // TODO: 실패 알림 전송 (예: 이메일, Slack 등)
+    }
+  }
 }
 
 /**
