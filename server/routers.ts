@@ -59,6 +59,17 @@ export const appRouter = router({
         const { updateProductThumbnail } = await import("./db");
         return await updateProductThumbnail(input.productId, input.thumbnailUrl);
       }),
+    priceHistory: publicProcedure
+      .input(
+        z.object({
+          productId: z.number(),
+          days: z.number().optional().default(30),
+        })
+      )
+      .query(async ({ input }) => {
+        const { getPriceHistory } = await import("./db");
+        return await getPriceHistory(input.productId, input.days);
+      }),
   }),
 
   scraper: router({

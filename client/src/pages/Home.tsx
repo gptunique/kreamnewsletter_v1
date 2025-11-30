@@ -6,8 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LayoutGrid, List, Loader2, RefreshCw, Edit } from "lucide-react";
+import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { PriceHistoryChart } from "@/components/PriceHistoryChart";
 
 type ViewMode = "card" | "table";
 
@@ -30,6 +31,8 @@ interface RankingItem {
 export default function Home() {
   const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>("card");
+  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  const [selectedProductName, setSelectedProductName] = useState<string>("");
   const { data: rankings, isLoading, refetch } = trpc.rankings.latest.useQuery();
   const scrapeMutation = trpc.scraper.trigger.useMutation({
     onSuccess: () => {
@@ -168,12 +171,81 @@ export default function Home() {
             </Button>
           </div>
         ) : viewMode === "card" ? (
-          <CardView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} isAdmin={user?.role === "admin"} onThumbnailUpdate={refetch} />
+          <CardView 
+            rankings={rankings} 
+            getRankBadgeClass={getRankBadgeClass} 
+            formatPrice={formatPrice} 
+            formatWishCount={formatWishCount} 
+            isAdmin={user?.role === "admin"} 
+            onThumbnailUpdate={refetch}
+            onViewPriceHistory={(productId, productName) => {
+              setSelectedProductId(productId);
+              setSelectedProductName(productName);
+            }}
+          />
         ) : (
-          <TableView rankings={rankings} getRankBadgeClass={getRankBadgeClass} formatPrice={formatPrice} formatWishCount={formatWishCount} isAdmin={user?.role === "admin"} onThumbnailUpdate={refetch} />
+          <TableView 
+            rankings={rankings} 
+            getRankBadgeClass={getRankBadgeClass} 
+            formatPrice={formatPrice} 
+            formatWishCount={formatWishCount} 
+            isAdmin={user?.role === "admin"} 
+            onThumbnailUpdate={refetch}
+            onViewPriceHistory={(productId, productName) => {
+              setSelectedProductId(productId);
+              setSelectedProductName(productName);
+            }}
+          />
         )}
       </main>
+
+      {/* 가격 히스토리 다이얼로그 */}
+      <PriceHistoryDialog
+        productId={selectedProductId}
+        productName={selectedProductName}
+        open={selectedProductId !== null}
+        onClose={() => {
+          setSelectedProductId(null);
+          setSelectedProductName("");
+        }}
+      />
     </div>
+  );
+}
+
+// 가격 히스토리 다이얼로그 컴포넌트
+interface PriceHistoryDialogProps {
+  productId: number | null;
+  productName: string;
+  open: boolean;
+  onClose: () => void;
+}
+
+function PriceHistoryDialog({ productId, productName, open, onClose }: PriceHistoryDialogProps) {
+  const { data: priceHistory, isLoading } = trpc.products.priceHistory.useQuery(
+    { productId: productId!, days: 30 },
+    { enabled: productId !== null }
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>가격 변동 추이</DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : priceHistory && priceHistory.length > 0 ? (
+          <PriceHistoryChart data={priceHistory} productName={productName} />
+        ) : (
+          <div className="flex items-center justify-center h-64 text-muted-foreground">
+            가격 히스토리 데이터가 없습니다.
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -184,9 +256,10 @@ interface ViewProps {
   formatWishCount: (count: number | null) => string;
   isAdmin?: boolean;
   onThumbnailUpdate: () => void;
+  onViewPriceHistory: (productId: number, productName: string) => void;
 }
 
-function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate }: ViewProps) {
+function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate, onViewPriceHistory }: ViewProps) {
   const [editingProduct, setEditingProduct] = useState<RankingItem | null>(null);
   const [newThumbnailUrl, setNewThumbnailUrl] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -313,6 +386,18 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, i
                   거래 {item.tradeVolume}
                 </div>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full mt-3"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onViewPriceHistory(item.productId, item.nameKo || item.name || "");
+                }}
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                가격 변동 보기
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -322,7 +407,7 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, i
   );
 }
 
-function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate }: ViewProps) {
+function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, isAdmin, onThumbnailUpdate, onViewPriceHistory }: ViewProps) {
   const [editingProduct, setEditingProduct] = useState<RankingItem | null>(null);
   const [newThumbnailUrl, setNewThumbnailUrl] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -402,6 +487,7 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, 
             <th className="text-right p-4 text-foreground font-semibold">가격</th>
             <th className="text-right p-4 text-foreground font-semibold">관심수</th>
             <th className="text-right p-4 text-foreground font-semibold">거래량</th>
+            <th className="text-center p-4 text-foreground font-semibold">가격 변동</th>
             {isAdmin && <th className="text-right p-4 text-foreground font-semibold">편집</th>}
           </tr>
         </thead>
@@ -442,6 +528,19 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, 
               </td>
               <td className="p-4 text-right text-muted-foreground">
                 {item.tradeVolume || "-"}
+              </td>
+              <td className="p-4 text-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onViewPriceHistory(item.productId, item.nameKo || item.name || "");
+                  }}
+                >
+                  <TrendingUp className="w-4 h-4 mr-1" />
+                  보기
+                </Button>
               </td>
               {isAdmin && (
                 <td className="p-4 text-right">

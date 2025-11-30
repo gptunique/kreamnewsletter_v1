@@ -101,6 +101,31 @@ export async function updateProductThumbnail(productId: number, thumbnailUrl: st
   return { success: true };
 }
 
+/**
+ * 제품별 가격 히스토리 조회
+ */
+export async function getPriceHistory(productId: number, days: number = 30) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get price history: database not available");
+    return [];
+  }
+
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const result = await db
+    .select({
+      price: rankings.price,
+      recordedAt: rankings.recordedAt,
+    })
+    .from(rankings)
+    .where(eq(rankings.productId, productId))
+    .orderBy(rankings.recordedAt);
+
+  return result;
+}
+
 // TODO: add feature queries here as your schema grows.
 
 import { InsertProduct, InsertRanking, InsertDailySnapshot, rankings, dailySnapshots } from "../drizzle/schema";
