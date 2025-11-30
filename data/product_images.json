@@ -1,25 +1,49 @@
 {
-  "description": "KREAM 인기 스니커즈 TOP 30 제품 목록",
+  "description": "KREAM 인기 스니커즈 TOP 30 제품 목록 (실제 KREAM 데이터 기반)",
   "last_updated": "2025-12-01",
   "products": [
     {
       "rank": 1,
       "brand": "Nike",
       "name": "Nike Air Force 1 '07 Low White",
-      "name_ko": "나이키 에어 포스 1 '07 로우 화이트",
-      "price": 139000,
+      "name_ko": "나이키 에어포스 1 '07 로우 화이트",
+      "price": 98000,
       "image_url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80"
     },
     {
       "rank": 2,
-      "brand": "Adidas",
-      "name": "Adidas Samba OG White Black",
-      "name_ko": "아디다스 삼바 OG 화이트 블랙",
-      "price": 129000,
+      "brand": "Nike",
+      "name": "Nike Women's Air Force 1 '07 Low White",
+      "name_ko": "(W) 나이키 에어포스 1 '07 로우 화이트",
+      "price": 95000,
       "image_url": "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?w=800&q=80"
     },
     {
       "rank": 3,
+      "brand": "Adidas",
+      "name": "Adidas Samba OG Black White Gum",
+      "name_ko": "아디다스 삼바 OG 블랙 화이트 검",
+      "price": 73000,
+      "image_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80"
+    },
+    {
+      "rank": 4,
+      "brand": "Adidas",
+      "name": "Adidas Samba OG Green White Gum",
+      "name_ko": "아디다스 삼바 OG 그린 화이트 디지 브라운",
+      "price": 84000,
+      "image_url": "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=800&q=80"
+    },
+    {
+      "rank": 5,
+      "brand": "Nike",
+      "name": "Nike Dunk Low Retro White Black Panda",
+      "name_ko": "나이키 덩크 로우 레트로 화이트 블랙 판다",
+      "price": 129000,
+      "image_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80"
+    },
+    {
+      "rank": 6,
       "brand": "New Balance",
       "name": "New Balance 530 White Silver Navy",
       "name_ko": "뉴발란스 530 화이트 실버 네이비",
@@ -27,175 +51,7 @@
       "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?w=800&q=80"
     },
     {
-      "rank": 4,
-      "brand": "Nike",
-      "name": "Nike Dunk Low Retro White Black Panda",
-      "name_ko": "나이키 덩크 로우 레트로 화이트 블랙 팬더",
-      "price": 149000,
-      "image_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80"
-    },
-    {
-      "rank": 5,
-      "brand": "Converse",
-      "name": "Converse Chuck Taylor All Star Low White",
-      "name_ko": "컨버스 척 테일러 올스타 로우 화이트",
-      "price": 69000,
-      "image_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&q=80"
-    },
-    {
-      "rank": 6,
-      "brand": "Nike",
-      "name": "Nike Air Max 90 White",
-      "name_ko": "나이키 에어 맥스 90 화이트",
-      "price": 159000,
-      "image_url": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&q=80"
-    },
-    {
       "rank": 7,
-      "brand": "Adidas",
-      "name": "Adidas Gazelle Indoor Bold Green",
-      "name_ko": "아디다스 가젤 인도어 볼드 그린",
-      "price": 139000,
-      "image_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80"
-    },
-    {
-      "rank": 8,
-      "brand": "Nike",
-      "name": "Nike Air Jordan 1 Retro High OG Chicago",
-      "name_ko": "나이키 에어 조던 1 레트로 하이 OG 시카고",
-      "price": 239000,
-      "image_url": "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=800&q=80"
-    },
-    {
-      "rank": 9,
-      "brand": "Vans",
-      "name": "Vans Old Skool Black White",
-      "name_ko": "반스 올드스쿨 블랙 화이트",
-      "price": 79000,
-      "image_url": "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=800&q=80"
-    },
-    {
-      "rank": 10,
-      "brand": "New Balance",
-      "name": "New Balance 327 Castlerock",
-      "name_ko": "뉴발란스 327 캐슬록",
-      "price": 129000,
-      "image_url": "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=800&q=80"
-    },
-    {
-      "rank": 11,
-      "brand": "Nike",
-      "name": "Nike Air Force 1 '07 Low Triple Black",
-      "name_ko": "나이키 에어 포스 1 '07 로우 트리플 블랙",
-      "price": 139000,
-      "image_url": "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=800&q=80"
-    },
-    {
-      "rank": 12,
-      "brand": "Puma",
-      "name": "Puma Suede Classic XXI Black White",
-      "name_ko": "퓨마 스웨이드 클래식 XXI 블랙 화이트",
-      "price": 89000,
-      "image_url": "https://images.unsplash.com/photo-1608667508764-33cf0726b13a?w=800&q=80"
-    },
-    {
-      "rank": 13,
-      "brand": "Nike",
-      "name": "Nike Cortez Leather White Red Blue",
-      "name_ko": "나이키 코르테즈 레더 화이트 레드 블루",
-      "price": 109000,
-      "image_url": "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=800&q=80"
-    },
-    {
-      "rank": 14,
-      "brand": "Reebok",
-      "name": "Reebok Club C 85 Vintage White Green",
-      "name_ko": "리복 클럽 C 85 빈티지 화이트 그린",
-      "price": 99000,
-      "image_url": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=800&q=80"
-    },
-    {
-      "rank": 15,
-      "brand": "Nike",
-      "name": "Nike Blazer Mid '77 Vintage White Black",
-      "name_ko": "나이키 블레이저 미드 '77 빈티지 화이트 블랙",
-      "price": 129000,
-      "image_url": "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=800&q=80"
-    },
-    {
-      "rank": 16,
-      "brand": "Adidas",
-      "name": "Adidas Superstar White Black",
-      "name_ko": "아디다스 슈퍼스타 화이트 블랙",
-      "price": 119000,
-      "image_url": "https://images.unsplash.com/photo-1579338559194-a162d19bf842?w=800&q=80"
-    },
-    {
-      "rank": 17,
-      "brand": "Nike",
-      "name": "Nike Air Max 97 Silver Bullet",
-      "name_ko": "나이키 에어 맥스 97 실버 불릿",
-      "price": 219000,
-      "image_url": "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=800&q=80"
-    },
-    {
-      "rank": 18,
-      "brand": "Converse",
-      "name": "Converse Chuck 70 High Black",
-      "name_ko": "컨버스 척 70 하이 블랙",
-      "price": 89000,
-      "image_url": "https://images.unsplash.com/photo-1605733513597-a9f8f8f4b7e3?w=800&q=80"
-    },
-    {
-      "rank": 19,
-      "brand": "New Balance",
-      "name": "New Balance 2002R Protection Pack Grey",
-      "name_ko": "뉴발란스 2002R 프로텍션 팩 그레이",
-      "price": 189000,
-      "image_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80"
-    },
-    {
-      "rank": 20,
-      "brand": "Nike",
-      "name": "Nike Air Jordan 4 Retro Military Black",
-      "name_ko": "나이키 에어 조던 4 레트로 밀리터리 블랙",
-      "price": 259000,
-      "image_url": "https://images.unsplash.com/photo-1612902376601-5bc10e802e2e?w=800&q=80"
-    },
-    {
-      "rank": 21,
-      "brand": "Vans",
-      "name": "Vans Authentic Black Black",
-      "name_ko": "반스 어센틱 블랙 블랙",
-      "price": 69000,
-      "image_url": "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=800&q=80"
-    },
-    {
-      "rank": 22,
-      "brand": "Asics",
-      "name": "Asics Gel-1130 White Pure Silver",
-      "name_ko": "아식스 젤-1130 화이트 퓨어 실버",
-      "price": 139000,
-      "image_url": "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=800&q=80"
-    },
-    {
-      "rank": 23,
-      "brand": "Nike",
-      "name": "Nike Dunk High Retro Black White",
-      "name_ko": "나이키 덩크 하이 레트로 블랙 화이트",
-      "price": 159000,
-      "image_url": "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=800&q=80"
-    },
-    {
-      "rank": 24,
-      "brand": "Salomon",
-      "name": "Salomon XT-6 Black Phantom",
-      "name_ko": "살로몬 XT-6 블랙 팬텀",
-      "price": 219000,
-      "image_url": "https://images.unsplash.com/photo-1520256862855-398228c41684?w=800&q=80"
-    },
-    {
-      "rank": 25,
       "brand": "Nike",
       "name": "Nike Air Max 1 '86 OG Big Bubble",
       "name_ko": "나이키 에어 맥스 1 '86 OG 빅 버블",
@@ -203,7 +59,111 @@
       "image_url": "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800&q=80"
     },
     {
-      "rank": 26,
+      "rank": 8,
+      "brand": "Adidas",
+      "name": "Adidas Gazelle Indoor Bold Green",
+      "name_ko": "아디다스 가젤 인도어 볼드 그린",
+      "price": 139000,
+      "image_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&q=80"
+    },
+    {
+      "rank": 9,
+      "brand": "Nike",
+      "name": "Nike Air Jordan 1 Low White Black",
+      "name_ko": "나이키 에어 조던 1 로우 화이트 블랙",
+      "price": 149000,
+      "image_url": "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=800&q=80"
+    },
+    {
+      "rank": 10,
+      "brand": "Converse",
+      "name": "Converse Chuck Taylor All Star Low White",
+      "name_ko": "컨버스 척 테일러 올스타 로우 화이트",
+      "price": 65000,
+      "image_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&q=80"
+    },
+    {
+      "rank": 11,
+      "brand": "Nike",
+      "name": "Nike Air Force 1 Low Triple Black",
+      "name_ko": "나이키 에어포스 1 로우 트리플 블랙",
+      "price": 129000,
+      "image_url": "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=800&q=80"
+    },
+    {
+      "rank": 12,
+      "brand": "Vans",
+      "name": "Vans Old Skool Black White",
+      "name_ko": "반스 올드스쿨 블랙 화이트",
+      "price": 75000,
+      "image_url": "https://images.unsplash.com/photo-1543508282-6319a3e2621f?w=800&q=80"
+    },
+    {
+      "rank": 13,
+      "brand": "New Balance",
+      "name": "New Balance 327 Castlerock",
+      "name_ko": "뉴발란스 327 캐슬락",
+      "price": 139000,
+      "image_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=80"
+    },
+    {
+      "rank": 14,
+      "brand": "Nike",
+      "name": "Nike Air Jordan 4 Retro Military Black",
+      "name_ko": "나이키 에어 조던 4 레트로 밀리터리 블랙",
+      "price": 259000,
+      "image_url": "https://images.unsplash.com/photo-1612902376601-5bc10e802e2e?w=800&q=80"
+    },
+    {
+      "rank": 15,
+      "brand": "Adidas",
+      "name": "Adidas Superstar White Black",
+      "name_ko": "아디다스 슈퍼스타 화이트 블랙",
+      "price": 119000,
+      "image_url": "https://images.unsplash.com/photo-1579338559194-a162d19bf842?w=800&q=80"
+    },
+    {
+      "rank": 16,
+      "brand": "Nike",
+      "name": "Nike Cortez Leather White Red Blue",
+      "name_ko": "나이키 코르테즈 레더 화이트 레드 블루",
+      "price": 99000,
+      "image_url": "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=800&q=80"
+    },
+    {
+      "rank": 17,
+      "brand": "Puma",
+      "name": "Puma Suede Classic XXI Black White",
+      "name_ko": "푸마 스웨이드 클래식 XXI 블랙 화이트",
+      "price": 89000,
+      "image_url": "https://images.unsplash.com/photo-1608667508764-33cf0726b13a?w=800&q=80"
+    },
+    {
+      "rank": 18,
+      "brand": "Nike",
+      "name": "Nike Blazer Mid '77 Vintage White Black",
+      "name_ko": "나이키 블레이저 미드 '77 빈티지 화이트 블랙",
+      "price": 129000,
+      "image_url": "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=800&q=80"
+    },
+    {
+      "rank": 19,
+      "brand": "New Balance",
+      "name": "New Balance 2002R Protection Pack Grey",
+      "name_ko": "뉴발란스 2002R 프로텍션 팩 그레이",
+      "price": 189000,
+      "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?w=800&q=80"
+    },
+    {
+      "rank": 20,
+      "brand": "Nike",
+      "name": "Nike Air Max 90 White",
+      "name_ko": "나이키 에어 맥스 90 화이트",
+      "price": 149000,
+      "image_url": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&q=80"
+    },
+    {
+      "rank": 21,
       "brand": "Adidas",
       "name": "Adidas Campus 00s Core Black",
       "name_ko": "아디다스 캠퍼스 00s 코어 블랙",
@@ -211,36 +171,76 @@
       "image_url": "https://images.unsplash.com/photo-1542219550-37153d387c27?w=800&q=80"
     },
     {
+      "rank": 22,
+      "brand": "Nike",
+      "name": "Nike Air Jordan 1 High OG Chicago Lost and Found",
+      "name_ko": "나이키 에어 조던 1 하이 OG 시카고 로스트 앤 파운드",
+      "price": 289000,
+      "image_url": "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=800&q=80"
+    },
+    {
+      "rank": 23,
+      "brand": "Converse",
+      "name": "Converse Chuck 70 High Black",
+      "name_ko": "컨버스 척 70 하이 블랙",
+      "price": 89000,
+      "image_url": "https://images.unsplash.com/photo-1605733513597-a9f8f8f4b7e3?w=800&q=80"
+    },
+    {
+      "rank": 24,
+      "brand": "Nike",
+      "name": "Nike Dunk Low Retro Black White",
+      "name_ko": "나이키 덩크 로우 레트로 블랙 화이트",
+      "price": 139000,
+      "image_url": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=800&q=80"
+    },
+    {
+      "rank": 25,
+      "brand": "Reebok",
+      "name": "Reebok Club C 85 Vintage White Green",
+      "name_ko": "리복 클럽 C 85 빈티지 화이트 그린",
+      "price": 99000,
+      "image_url": "https://images.unsplash.com/photo-1605348532760-6753d2c43329?w=800&q=80"
+    },
+    {
+      "rank": 26,
+      "brand": "Nike",
+      "name": "Nike Air Force 1 Low Black",
+      "name_ko": "나이키 에어포스 1 로우 블랙",
+      "price": 129000,
+      "image_url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80"
+    },
+    {
       "rank": 27,
-      "brand": "Hoka",
-      "name": "Hoka Bondi 8 White",
-      "name_ko": "호카 본다이 8 화이트",
-      "price": 209000,
-      "image_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&q=80"
+      "brand": "Adidas",
+      "name": "Adidas Stan Smith White Green",
+      "name_ko": "아디다스 스탠 스미스 화이트 그린",
+      "price": 119000,
+      "image_url": "https://images.unsplash.com/photo-1552346154-21d32810aba3?w=800&q=80"
     },
     {
       "rank": 28,
       "brand": "Nike",
-      "name": "Nike Air Jordan 11 Retro Cherry",
-      "name_ko": "나이키 에어 조던 11 레트로 체리",
-      "price": 279000,
-      "image_url": "https://images.unsplash.com/photo-1562183241-b937e95585b6?w=800&q=80"
+      "name": "Nike Air Max 97 Silver Bullet",
+      "name_ko": "나이키 에어 맥스 97 실버 불릿",
+      "price": 219000,
+      "image_url": "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=800&q=80"
     },
     {
       "rank": 29,
-      "brand": "On Running",
-      "name": "On Cloud 5 All White",
-      "name_ko": "온 클라우드 5 올 화이트",
-      "price": 169000,
-      "image_url": "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?w=800&q=80"
+      "brand": "New Balance",
+      "name": "New Balance 550 White Green",
+      "name_ko": "뉴발란스 550 화이트 그린",
+      "price": 159000,
+      "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?w=800&q=80"
     },
     {
       "rank": 30,
       "brand": "Nike",
-      "name": "Nike Air Force 1 Low '07 LV8 Utility White",
-      "name_ko": "나이키 에어 포스 1 로우 '07 LV8 유틸리티 화이트",
-      "price": 149000,
-      "image_url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=800&q=80"
+      "name": "Nike Air Jordan 3 Retro White Cement",
+      "name_ko": "나이키 에어 조던 3 레트로 화이트 시멘트",
+      "price": 249000,
+      "image_url": "https://images.unsplash.com/photo-1608667508764-33cf0726b13a?w=800&q=80"
     }
   ]
 }
