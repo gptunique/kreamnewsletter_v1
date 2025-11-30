@@ -88,3 +88,16 @@
 - [x] 정렬 드롭다운 추가 (가격 낮은순, 높은순, 인기순)
 - [x] 정렬 로직 구현 (useMemo)
 - [x] 검색/필터와 정렬 조합 처리
+
+## Real KREAM Image Scraping
+- [ ] 스크래핑 로직에 제품 이미지 URL 추출 추가
+- [ ] 인기 페이지 스크래핑 시 이미지 URL 수집
+- [ ] 실시간 가격 조회 시 이미지 URL 수집
+- [ ] 데이터베이스에 이미지 URL 저장 로직 업데이트
+- [ ] Mock 데이터에도 실제 이미지 URL 반영
+
+## Playwright Performance Optimization
+- [x] 브라우저 풀(Browser Pool) 구현
+- [x] 병렬 처리 (여러 탭 동시 실행)
+- [x] 브라우저 인스턴스 재사용 로직
+- [x] 성능 비교 테스트 작성
