@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp, Search } from "lucide-react";
 import { toast } from "sonner";
 import { PriceHistoryChart } from "@/components/PriceHistoryChart";
 
@@ -33,6 +34,8 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [selectedProductName, setSelectedProductName] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const { data: rankings, isLoading, refetch } = trpc.rankings.latest.useQuery();
   const scrapeMutation = trpc.scraper.trigger.useMutation({
     onSuccess: () => {
@@ -82,6 +85,34 @@ export default function Home() {
     return count.toLocaleString();
   };
 
+  // 검색 및 필터 로직
+  const filteredRankings = useMemo(() => {
+    if (!rankings) return [];
+
+    return rankings.filter((item) => {
+      // 브랜드 필터
+      const brandMatch = selectedBrand === "all" || item.brand === selectedBrand;
+
+      // 검색어 필터 (제품명에서 검색)
+      const searchMatch =
+        searchQuery === "" ||
+        (item.nameKo && item.nameKo.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (item.name && item.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (item.brand && item.brand.toLowerCase().includes(searchQuery.toLowerCase()));
+
+      return brandMatch && searchMatch;
+    });
+  }, [rankings, selectedBrand, searchQuery]);
+
+  // 고유 브랜드 목록 추출
+  const uniqueBrands = useMemo(() => {
+    if (!rankings) return [];
+    const brands = rankings
+      .map((item) => item.brand)
+      .filter((brand): brand is string => brand !== null);
+    return Array.from(new Set(brands)).sort();
+  }, [rankings]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -122,6 +153,33 @@ export default function Home() {
                 <List className="w-4 h-4" />
               </Button>
             </div>
+          </div>
+
+          {/* 검색 및 필터 */}
+          <div className="flex flex-col md:flex-row gap-4 mt-6">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="제품명 또는 브랜드 검색..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+              <SelectTrigger className="w-full md:w-48">
+                <SelectValue placeholder="브랜드 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">모든 브랜드</SelectItem>
+                {uniqueBrands.map((brand) => (
+                  <SelectItem key={brand} value={brand}>
+                    {brand}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Scrape Controls */}
@@ -170,9 +228,24 @@ export default function Home() {
               Mock 데이터로 시작하기
             </Button>
           </div>
+        ) : filteredRankings.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">
+              검색 결과가 없습니다.
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedBrand("all");
+              }}
+            >
+              필터 초기화
+            </Button>
+          </div>
         ) : viewMode === "card" ? (
           <CardView 
-            rankings={rankings} 
+            rankings={filteredRankings} 
             getRankBadgeClass={getRankBadgeClass} 
             formatPrice={formatPrice} 
             formatWishCount={formatWishCount} 
@@ -185,7 +258,7 @@ export default function Home() {
           />
         ) : (
           <TableView 
-            rankings={rankings} 
+            rankings={filteredRankings} 
             getRankBadgeClass={getRankBadgeClass} 
             formatPrice={formatPrice} 
             formatWishCount={formatWishCount} 
