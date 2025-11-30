@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp, Search } from "lucide-react";
 import { toast } from "sonner";
 import { PriceHistoryChart } from "@/components/PriceHistoryChart";
@@ -403,10 +404,12 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, i
           </div>
         </DialogContent>
       </Dialog>
+      <TooltipProvider>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {rankings.map((item) => (
+        <Tooltip key={item.rankingId} delayDuration={300}>
+          <TooltipTrigger asChild>
         <Card
-          key={item.rankingId}
           className={`group hover:shadow-lg transition-all cursor-pointer overflow-hidden ${
             item.rank === 1 ? "md:col-span-2 lg:col-span-2" : ""
           }`}
@@ -474,8 +477,18 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, i
             </div>
           </CardContent>
         </Card>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <div className="space-y-1 text-xs">
+              <p><strong>거래량:</strong> {item.tradeVolume || "정보 없음"}</p>
+              <p><strong>KREAM ID:</strong> {item.kreamId || "정보 없음"}</p>
+              <p><strong>마지막 업데이트:</strong> {item.recordedAt ? new Date(item.recordedAt).toLocaleString("ko-KR") : "정보 없음"}</p>
+            </div>
+          </TooltipContent>
+        </Tooltip>
       ))}
       </div>
+      </TooltipProvider>
     </>
   );
 }
@@ -550,6 +563,7 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, 
           </div>
         </DialogContent>
       </Dialog>
+      <TooltipProvider>
       <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
@@ -566,8 +580,9 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, 
         </thead>
         <tbody>
           {rankings.map((item) => (
+            <Tooltip key={item.rankingId} delayDuration={300}>
+              <TooltipTrigger asChild>
             <tr
-              key={item.rankingId}
               className="border-b border-border hover:bg-accent/50 cursor-pointer transition-colors"
               onClick={() => {
                 if (item.detailUrl) {
@@ -628,10 +643,20 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount, 
                 </td>
               )}
             </tr>
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-xs">
+                <div className="space-y-1 text-xs">
+                  <p><strong>거래량:</strong> {item.tradeVolume || "정보 없음"}</p>
+                  <p><strong>KREAM ID:</strong> {item.kreamId || "정보 없음"}</p>
+                  <p><strong>마지막 업데이트:</strong> {item.recordedAt ? new Date(item.recordedAt).toLocaleString("ko-KR") : "정보 없음"}</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
           ))}
         </tbody>
       </table>
       </div>
+      </TooltipProvider>
     </>
   );
 }
