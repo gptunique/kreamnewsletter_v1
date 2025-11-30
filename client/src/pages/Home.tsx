@@ -35,8 +35,9 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [selectedProductName, setSelectedProductName] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedBrand, setSelectedBrand] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBrand, setSelectedBrand] = useState("all");
+  const [sortBy, setSortBy] = useState<"rank" | "price-asc" | "price-desc" | "popularity">("rank");
   const { data: rankings, isLoading, refetch } = trpc.rankings.latest.useQuery();
   const scrapeMutation = trpc.scraper.trigger.useMutation({
     onSuccess: () => {
@@ -86,11 +87,12 @@ export default function Home() {
     return count.toLocaleString();
   };
 
-  // 검색 및 필터 로직
+  // 검색, 필터 및 정렬 로직
   const filteredRankings = useMemo(() => {
     if (!rankings) return [];
 
-    return rankings.filter((item) => {
+    // 1. 필터링
+    let filtered = rankings.filter((item) => {
       // 브랜드 필터
       const brandMatch = selectedBrand === "all" || item.brand === selectedBrand;
 
@@ -103,7 +105,24 @@ export default function Home() {
 
       return brandMatch && searchMatch;
     });
-  }, [rankings, selectedBrand, searchQuery]);
+
+    // 2. 정렬
+    const sorted = [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case "price-asc":
+          return (a.price || 0) - (b.price || 0);
+        case "price-desc":
+          return (b.price || 0) - (a.price || 0);
+        case "popularity":
+          return (b.wishCount || 0) - (a.wishCount || 0);
+        case "rank":
+        default:
+          return a.rank - b.rank;
+      }
+    });
+
+    return sorted;
+  }, [rankings, selectedBrand, searchQuery, sortBy]);
 
   // 고유 브랜드 목록 추출
   const uniqueBrands = useMemo(() => {
@@ -179,6 +198,17 @@ export default function Home() {
                     {brand}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+            <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+              <SelectTrigger className="w-full md:w-48">
+                <SelectValue placeholder="정렬 기준" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="rank">순위순</SelectItem>
+                <SelectItem value="price-asc">가격 낮은순</SelectItem>
+                <SelectItem value="price-desc">가격 높은순</SelectItem>
+                <SelectItem value="popularity">인기순 (관심수)</SelectItem>
               </SelectContent>
             </Select>
           </div>
