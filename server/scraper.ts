@@ -288,6 +288,7 @@ export async function scrapePopularPage(): Promise<ProductData[]> {
  */
 export async function saveScrapedData(data: ProductData[]) {
   const recordedAt = new Date();
+  const { checkPriceChangeAndNotify } = await import("./priceAlert");
 
   for (const item of data) {
     // 제품 정보 저장
@@ -304,6 +305,13 @@ export async function saveScrapedData(data: ProductData[]) {
     // 제품 ID 조회
     const product = await getProductByKreamId(item.kreamId || "");
     if (!product) continue;
+
+    // 가격 변동 감지 및 알림 (랭킹 저장 전에 실행)
+    await checkPriceChangeAndNotify(
+      product.id,
+      item.price,
+      item.nameKo || item.name
+    );
 
     // 랭킹 정보 저장
     await insertRanking({
