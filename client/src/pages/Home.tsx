@@ -8,6 +8,7 @@ import { toast } from "sonner";
 type ViewMode = "card" | "table";
 
 interface RankingItem {
+  rankingId: number;
   rank: number;
   price: number | null;
   tradeVolume: string | null;
@@ -183,7 +184,7 @@ function CardView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }:
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {rankings.map((item) => (
         <Card
-          key={item.productId}
+          key={item.rankingId}
           className={`group hover:shadow-lg transition-all cursor-pointer overflow-hidden ${
             item.rank === 1 ? "md:col-span-2 lg:col-span-2" : ""
           }`}
@@ -249,7 +250,7 @@ function TableView({ rankings, getRankBadgeClass, formatPrice, formatWishCount }
         <tbody>
           {rankings.map((item) => (
             <tr
-              key={item.productId}
+              key={item.rankingId}
               className="border-b border-border hover:bg-accent/50 cursor-pointer transition-colors"
               onClick={() => {
                 if (item.detailUrl) {

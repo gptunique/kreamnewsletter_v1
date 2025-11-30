@@ -145,6 +145,7 @@ export async function getLatestRankings() {
 
   const result = await db
     .select({
+      rankingId: rankings.id,
       rank: rankings.rank,
       price: rankings.price,
       tradeVolume: rankings.tradeVolume,
@@ -180,6 +181,7 @@ export async function getRankingsByDate(date: Date) {
 
   const result = await db
     .select({
+      rankingId: rankings.id,
       rank: rankings.rank,
       price: rankings.price,
       tradeVolume: rankings.tradeVolume,
