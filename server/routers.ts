@@ -1,4 +1,5 @@
 import { COOKIE_NAME } from "@shared/const";
+import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
@@ -17,12 +18,48 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  rankings: router({
+    latest: publicProcedure.query(async () => {
+      const { getLatestRankings } = await import("./db");
+      return await getLatestRankings();
+    }),
+    byDate: publicProcedure
+      .input(z.object({ date: z.string() }))
+      .query(async ({ input }) => {
+        const { getRankingsByDate } = await import("./db");
+        const date = new Date(input.date);
+        return await getRankingsByDate(date);
+      }),
+  }),
+
+  products: router({
+    byId: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const { getProductById } = await import("./db");
+        return await getProductById(input.id);
+      }),
+  }),
+
+  scraper: router({
+    trigger: publicProcedure
+      .input(z.object({ mode: z.enum(["mock", "realtime", "popular"]) }))
+      .mutation(async ({ input }) => {
+        const { scrapeMockData, scrapeRealtimeData, scrapePopularPage, saveScrapedData } = await import("./scraper");
+        
+        let data;
+        if (input.mode === "mock") {
+          data = await scrapeMockData();
+        } else if (input.mode === "realtime") {
+          data = await scrapeRealtimeData();
+        } else {
+          data = await scrapePopularPage();
+        }
+
+        const result = await saveScrapedData(data);
+        return result;
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

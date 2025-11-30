@@ -25,4 +25,54 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * KREAM 제품 정보 테이블
+ * 스니커즈 제품의 기본 정보를 저장
+ */
+export const products = mysqlTable("products", {
+  id: int("id").autoincrement().primaryKey(),
+  kreamId: varchar("kreamId", { length: 128 }).unique(),
+  brand: varchar("brand", { length: 128 }),
+  name: text("name"),
+  nameKo: text("nameKo"),
+  thumbnailUrl: text("thumbnailUrl"),
+  detailUrl: text("detailUrl"),
+  category: varchar("category", { length: 64 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+
+/**
+ * 일별 랭킹 정보 테이블
+ * 제품의 일별 순위, 가격, 거래량, 관심수 등을 저장
+ */
+export const rankings = mysqlTable("rankings", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("productId").notNull(),
+  rank: int("rank").notNull(),
+  price: int("price"),
+  tradeVolume: varchar("tradeVolume", { length: 64 }),
+  wishCount: int("wishCount"),
+  recordedAt: timestamp("recordedAt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Ranking = typeof rankings.$inferSelect;
+export type InsertRanking = typeof rankings.$inferInsert;
+
+/**
+ * 일별 스냅샷 테이블
+ * 전체 랭킹 데이터를 JSON 형태로 저장하여 빠른 조회 지원
+ */
+export const dailySnapshots = mysqlTable("dailySnapshots", {
+  id: int("id").autoincrement().primaryKey(),
+  snapshotDate: timestamp("snapshotDate").notNull().unique(),
+  data: text("data").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type DailySnapshot = typeof dailySnapshots.$inferSelect;
+export type InsertDailySnapshot = typeof dailySnapshots.$inferInsert;

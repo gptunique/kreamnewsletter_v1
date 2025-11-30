@@ -30,11 +30,19 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  
+  // 스케줄러 초기화
+  const { initScheduler } = await import("../scheduler");
+  initScheduler();
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // Custom routes (RSS, etc.)
+  const customRoutes = await import("../routes");
+  app.use("/api", customRoutes.default);
   // tRPC API
   app.use(
     "/api/trpc",

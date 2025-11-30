@@ -89,4 +89,139 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+import { products, rankings, dailySnapshots, InsertProduct, InsertRanking, InsertDailySnapshot } from "../drizzle/schema";
+import { desc, and, sql } from "drizzle-orm";
+
+/**
+ * 제품 삽입 또는 업데이트 (kreamId 기준)
+ */
+export async function upsertProduct(product: InsertProduct) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(products).values(product).onDuplicateKeyUpdate({
+    set: {
+      brand: product.brand,
+      name: product.name,
+      nameKo: product.nameKo,
+      thumbnailUrl: product.thumbnailUrl,
+      detailUrl: product.detailUrl,
+      category: product.category,
+      updatedAt: new Date(),
+    },
+  });
+}
+
+/**
+ * 랭킹 데이터 삽입
+ */
+export async function insertRanking(ranking: InsertRanking) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(rankings).values(ranking);
+}
+
+/**
+ * 일별 스냅샷 저장
+ */
+export async function saveDailySnapshot(snapshot: InsertDailySnapshot) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(dailySnapshots).values(snapshot).onDuplicateKeyUpdate({
+    set: {
+      data: snapshot.data,
+    },
+  });
+}
+
+/**
+ * 최신 랭킹 조회 (TOP 30)
+ */
+export async function getLatestRankings() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      rank: rankings.rank,
+      price: rankings.price,
+      tradeVolume: rankings.tradeVolume,
+      wishCount: rankings.wishCount,
+      recordedAt: rankings.recordedAt,
+      productId: products.id,
+      kreamId: products.kreamId,
+      brand: products.brand,
+      name: products.name,
+      nameKo: products.nameKo,
+      thumbnailUrl: products.thumbnailUrl,
+      detailUrl: products.detailUrl,
+    })
+    .from(rankings)
+    .innerJoin(products, eq(rankings.productId, products.id))
+    .orderBy(desc(rankings.recordedAt), rankings.rank)
+    .limit(30);
+
+  return result;
+}
+
+/**
+ * 특정 날짜 랭킹 조회
+ */
+export async function getRankingsByDate(date: Date) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const startOfDay = new Date(date);
+  startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(date);
+  endOfDay.setHours(23, 59, 59, 999);
+
+  const result = await db
+    .select({
+      rank: rankings.rank,
+      price: rankings.price,
+      tradeVolume: rankings.tradeVolume,
+      wishCount: rankings.wishCount,
+      recordedAt: rankings.recordedAt,
+      productId: products.id,
+      kreamId: products.kreamId,
+      brand: products.brand,
+      name: products.name,
+      nameKo: products.nameKo,
+      thumbnailUrl: products.thumbnailUrl,
+      detailUrl: products.detailUrl,
+    })
+    .from(rankings)
+    .innerJoin(products, eq(rankings.productId, products.id))
+    .where(and(
+      sql`${rankings.recordedAt} >= ${startOfDay}`,
+      sql`${rankings.recordedAt} <= ${endOfDay}`
+    ))
+    .orderBy(rankings.rank);
+
+  return result;
+}
+
+/**
+ * 제품 ID로 제품 조회
+ */
+export async function getProductById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * kreamId로 제품 조회
+ */
+export async function getProductByKreamId(kreamId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(products).where(eq(products.kreamId, kreamId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
