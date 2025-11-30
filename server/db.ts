@@ -266,3 +266,137 @@ export async function getProductByKreamId(kreamId: string) {
   const result = await db.select().from(products).where(eq(products.kreamId, kreamId)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
+
+import { InsertUserAlert, userAlerts } from "../drizzle/schema";
+
+/**
+ * 사용자 알림 등록
+ */
+export async function createUserAlert(alert: InsertUserAlert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(userAlerts).values(alert);
+  
+  // 생성된 ID 조회
+  const insertId = Number(result[0].insertId);
+  return { insertId };
+}
+
+/**
+ * 사용자의 모든 알림 조회
+ */
+export async function getUserAlerts(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: userAlerts.id,
+      productId: userAlerts.productId,
+      productUrl: userAlerts.productUrl,
+      productName: userAlerts.productName,
+      currentPrice: userAlerts.currentPrice,
+      thresholdPercent: userAlerts.thresholdPercent,
+      isActive: userAlerts.isActive,
+      lastNotifiedAt: userAlerts.lastNotifiedAt,
+      createdAt: userAlerts.createdAt,
+      brand: products.brand,
+      thumbnailUrl: products.thumbnailUrl,
+    })
+    .from(userAlerts)
+    .leftJoin(products, eq(userAlerts.productId, products.id))
+    .where(eq(userAlerts.userId, userId))
+    .orderBy(desc(userAlerts.createdAt));
+
+  return result;
+}
+
+/**
+ * 특정 알림 조회
+ */
+export async function getUserAlertById(alertId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(userAlerts).where(eq(userAlerts.id, alertId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * 알림 삭제
+ */
+export async function deleteUserAlert(alertId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(userAlerts).where(and(eq(userAlerts.id, alertId), eq(userAlerts.userId, userId)));
+  return { success: true };
+}
+
+/**
+ * 알림 활성화/비활성화 토글
+ */
+export async function toggleUserAlert(alertId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const alert = await getUserAlertById(alertId);
+  if (!alert || alert.userId !== userId) {
+    throw new Error("Alert not found or unauthorized");
+  }
+
+  const newStatus = alert.isActive === 1 ? 0 : 1;
+  await db.update(userAlerts).set({ isActive: newStatus }).where(eq(userAlerts.id, alertId));
+
+  return { success: true, isActive: newStatus };
+}
+
+/**
+ * 알림 가격 업데이트
+ */
+export async function updateUserAlertPrice(alertId: number, currentPrice: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(userAlerts).set({ currentPrice, updatedAt: new Date() }).where(eq(userAlerts.id, alertId));
+  return { success: true };
+}
+
+/**
+ * 알림 마지막 알림 시간 업데이트
+ */
+export async function updateUserAlertNotifiedAt(alertId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(userAlerts).set({ lastNotifiedAt: new Date() }).where(eq(userAlerts.id, alertId));
+  return { success: true };
+}
+
+/**
+ * 모든 활성 알림 조회 (가격 체크용)
+ */
+export async function getAllActiveAlerts() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: userAlerts.id,
+      userId: userAlerts.userId,
+      productId: userAlerts.productId,
+      productUrl: userAlerts.productUrl,
+      productName: userAlerts.productName,
+      currentPrice: userAlerts.currentPrice,
+      thresholdPercent: userAlerts.thresholdPercent,
+      lastNotifiedAt: userAlerts.lastNotifiedAt,
+      userEmail: users.email,
+      userName: users.name,
+    })
+    .from(userAlerts)
+    .innerJoin(users, eq(userAlerts.userId, users.id))
+    .where(eq(userAlerts.isActive, 1));
+
+  return result;
+}

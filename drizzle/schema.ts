@@ -76,3 +76,24 @@ export const dailySnapshots = mysqlTable("dailySnapshots", {
 
 export type DailySnapshot = typeof dailySnapshots.$inferSelect;
 export type InsertDailySnapshot = typeof dailySnapshots.$inferInsert;
+
+/**
+ * 사용자 맞춤 알림 테이블
+ * 사용자가 등록한 제품의 가격 변동 알림 설정을 저장
+ */
+export const userAlerts = mysqlTable("userAlerts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  productId: int("productId").notNull(),
+  productUrl: text("productUrl").notNull(),
+  productName: text("productName"),
+  currentPrice: int("currentPrice"),
+  thresholdPercent: int("thresholdPercent").default(10).notNull(), // 알림 임계값 (기본 10%)
+  isActive: int("isActive").default(1).notNull(), // 1: 활성, 0: 비활성
+  lastNotifiedAt: timestamp("lastNotifiedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserAlert = typeof userAlerts.$inferSelect;
+export type InsertUserAlert = typeof userAlerts.$inferInsert;

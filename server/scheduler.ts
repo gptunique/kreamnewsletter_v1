@@ -20,8 +20,17 @@ export function initScheduler() {
     timezone: "Asia/Seoul"
   });
 
+  // 사용자 알림 체크 (매 6시간마다)
+  cron.schedule("0 3,9,15,21 * * *", async () => {
+    await runUserAlertCheck();
+  }, {
+    timezone: "Asia/Seoul"
+  });
+
   console.log("[Scheduler] Real-time price scraping scheduled:");
   console.log("  - Daily at 9:00 AM (Asia/Seoul)");
+  console.log("  - Every 6 hours at 3:00, 9:00, 15:00, 21:00 (Asia/Seoul)");
+  console.log("[Scheduler] User alert checking scheduled:");
   console.log("  - Every 6 hours at 3:00, 9:00, 15:00, 21:00 (Asia/Seoul)");
 }
 
@@ -82,5 +91,25 @@ export async function triggerManualScrape(mode: "mock" | "realtime" | "popular")
   } catch (error) {
     console.error("[Manual Scrape] Failed:", error);
     throw error;
+  }
+}
+
+/**
+ * 사용자 알림 체크 실행
+ */
+async function runUserAlertCheck(): Promise<void> {
+  console.log("[Scheduler:UserAlerts] Starting user alert check at", new Date().toISOString());
+  
+  try {
+    const { checkAllUserAlerts } = await import("./userAlertChecker");
+    const result = await checkAllUserAlerts();
+    
+    console.log("[Scheduler:UserAlerts] Check completed:", {
+      checked: result.checked,
+      notified: result.notified,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("[Scheduler:UserAlerts] Check failed:", error);
   }
 }

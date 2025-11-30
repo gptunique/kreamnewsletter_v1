@@ -15,6 +15,13 @@
       "when": 1764529650100,
       "tag": "0001_foamy_trauma",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1764540867906,
+      "tag": "0002_hard_santa_claus",
+      "breakpoints": true
     }
   ]
 }

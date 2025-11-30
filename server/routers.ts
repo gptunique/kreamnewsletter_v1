@@ -72,6 +72,89 @@ export const appRouter = router({
       }),
   }),
 
+  userAlerts: router({
+    // 사용자 알림 목록 조회
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserAlerts } = await import("./db");
+      return await getUserAlerts(ctx.user.id);
+    }),
+
+    // 새 알림 등록
+    create: protectedProcedure
+      .input(
+        z.object({
+          productUrl: z.string().url(),
+          thresholdPercent: z.number().min(1).max(100).optional().default(10),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const { createUserAlert, getProductByKreamId, upsertProduct } = await import("./db");
+        const { scrapeProductFromUrl } = await import("./userAlertScraper");
+
+        // URL에서 KREAM ID 추출
+        const kreamIdMatch = input.productUrl.match(/products\/(\d+)/);
+        if (!kreamIdMatch) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Invalid KREAM product URL",
+          });
+        }
+
+        const kreamId = kreamIdMatch[1];
+
+        // 제품 정보 스크래핑
+        const productData = await scrapeProductFromUrl(input.productUrl);
+
+        // 제품 DB에 저장
+        await upsertProduct({
+          kreamId,
+          brand: productData.brand,
+          name: productData.name,
+          nameKo: productData.nameKo,
+          thumbnailUrl: productData.thumbnailUrl,
+          detailUrl: input.productUrl,
+          category: "sneakers",
+        });
+
+        // 제품 ID 조회
+        const product = await getProductByKreamId(kreamId);
+        if (!product) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to save product",
+          });
+        }
+
+        // 알림 등록
+        await createUserAlert({
+          userId: ctx.user.id,
+          productId: product.id,
+          productUrl: input.productUrl,
+          productName: productData.nameKo || productData.name,
+          currentPrice: productData.price,
+          thresholdPercent: input.thresholdPercent,
+        });
+
+        return { success: true, product: productData };
+      }),
+
+    // 알림 삭제
+    delete: protectedProcedure
+      .input(z.object({ alertId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { deleteUserAlert } = await import("./db");
+        return await deleteUserAlert(input.alertId, ctx.user.id);
+      }),
+
+    // 알림 활성화/비활성화 토글
+    toggle: protectedProcedure
+      .input(z.object({ alertId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { toggleUserAlert } = await import("./db");
+        return await toggleUserAlert(input.alertId, ctx.user.id);
+      }),
+  }),
+
   scraper: router({
     trigger: publicProcedure
       .input(z.object({ mode: z.enum(["mock", "realtime", "popular"]) }))
