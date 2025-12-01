@@ -22,6 +22,20 @@
       "when": 1764540867906,
       "tag": "0002_hard_santa_claus",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1764569946069,
+      "tag": "0003_worthless_the_fury",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1764570163567,
+      "tag": "0004_hot_bloodstrike",
+      "breakpoints": true
     }
   ]
 }

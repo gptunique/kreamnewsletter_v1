@@ -88,7 +88,10 @@ export const userAlerts = mysqlTable("userAlerts", {
   productUrl: text("productUrl").notNull(),
   productName: text("productName"),
   currentPrice: int("currentPrice"),
-  thresholdPercent: int("thresholdPercent").default(10).notNull(), // 알림 임계값 (기본 10%)
+  // 알림 타입: percent_change (변동률), price_below (목표 가격 이하), price_above (목표 가격 이상)
+  alertType: mysqlEnum("alertType", ["percent_change", "price_below", "price_above"]).default("percent_change").notNull(),
+  thresholdPercent: int("thresholdPercent"), // 변동률 알림용
+  targetPrice: int("targetPrice"), // 목표 가격 알림용
   isActive: int("isActive").default(1).notNull(), // 1: 활성, 0: 비활성
   lastNotifiedAt: timestamp("lastNotifiedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

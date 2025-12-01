@@ -21,39 +21,71 @@ export async function checkAllUserAlerts() {
       const newPrice = productData.price;
       const oldPrice = alert.currentPrice || 0;
 
-      // 가격 변동률 계산
-      if (oldPrice > 0) {
-        const changePercent = Math.abs(((newPrice - oldPrice) / oldPrice) * 100);
+      // 알림 조건 확인
+      let shouldNotify = false;
+      let notificationMessage = "";
 
-        // 임계값 이상 변동 시 알림 전송
+      if (alert.alertType === "percent_change" && alert.thresholdPercent && oldPrice > 0) {
+        // 변동률 기반 알림
+        const changePercent = Math.abs(((newPrice - oldPrice) / oldPrice) * 100);
         if (changePercent >= alert.thresholdPercent) {
+          shouldNotify = true;
           const direction = newPrice > oldPrice ? "상승" : "하락";
           const emoji = newPrice > oldPrice ? "📈" : "📉";
+          notificationMessage = `${emoji} 가격 ${direction} 알림: ${alert.productName}
 
-          await notifyUser({
-            userId: alert.userId,
-            title: `${emoji} 가격 ${direction} 알림: ${alert.productName}`,
-            content: `
 제품: ${alert.productName}
 이전 가격: ${oldPrice.toLocaleString()}원
 현재 가격: ${newPrice.toLocaleString()}원
 변동률: ${changePercent.toFixed(1)}%
 
-제품 보기: ${alert.productUrl}
-            `.trim(),
-          });
-
-          // 마지막 알림 시간 업데이트
-          await updateUserAlertNotifiedAt(alert.id);
-          notifiedCount++;
-
-          console.log(
-            `[UserAlertChecker] Notified user ${alert.userId} about ${alert.productName} (${changePercent.toFixed(1)}% change)`
-          );
-
-          // Rate Limit 방지
-          await new Promise((resolve) => setTimeout(resolve, 500));
+제품 보기: ${alert.productUrl}`;
         }
+      } else if (alert.alertType === "price_below" && alert.targetPrice) {
+        // 목표 가격 이하 알림
+        if (newPrice <= alert.targetPrice && oldPrice > alert.targetPrice) {
+          shouldNotify = true;
+          notificationMessage = `🎉 목표 가격 도달: ${alert.productName}
+
+제품: ${alert.productName}
+목표 가격: ${alert.targetPrice.toLocaleString()}원
+현재 가격: ${newPrice.toLocaleString()}원
+
+제품 보기: ${alert.productUrl}`;
+        }
+      } else if (alert.alertType === "price_above" && alert.targetPrice) {
+        // 목표 가격 이상 알림
+        if (newPrice >= alert.targetPrice && oldPrice < alert.targetPrice) {
+          shouldNotify = true;
+          notificationMessage = `🚀 목표 가격 도달: ${alert.productName}
+
+제품: ${alert.productName}
+목표 가격: ${alert.targetPrice.toLocaleString()}원
+현재 가격: ${newPrice.toLocaleString()}원
+
+제품 보기: ${alert.productUrl}`;
+        }
+      }
+
+      // 알림 전송
+      if (shouldNotify) {
+        const [title, ...contentLines] = notificationMessage.split("\n\n");
+        await notifyUser({
+          userId: alert.userId,
+          title,
+          content: contentLines.join("\n\n").trim(),
+        });
+
+        // 마지막 알림 시간 업데이트
+        await updateUserAlertNotifiedAt(alert.id);
+        notifiedCount++;
+
+        console.log(
+          `[UserAlertChecker] Notified user ${alert.userId} about ${alert.productName} (type: ${alert.alertType})`
+        );
+
+        // Rate Limit 방지
+        await new Promise((resolve) => setTimeout(resolve, 500));
       }
 
       // 현재 가격 업데이트

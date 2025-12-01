@@ -84,7 +84,9 @@ export const appRouter = router({
       .input(
         z.object({
           productUrl: z.string().url(),
-          thresholdPercent: z.number().min(1).max(100).optional().default(10),
+          alertType: z.enum(["percent_change", "price_below", "price_above"]).default("percent_change"),
+          thresholdPercent: z.number().min(1).max(100).optional(),
+          targetPrice: z.number().min(0).optional(),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -125,6 +127,20 @@ export const appRouter = router({
           });
         }
 
+        // 입력 검증
+        if (input.alertType === "percent_change" && !input.thresholdPercent) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "변동률 알림은 임계값을 설정해야 합니다.",
+          });
+        }
+        if ((input.alertType === "price_below" || input.alertType === "price_above") && !input.targetPrice) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "목표 가격 알림은 목표 가격을 설정해야 합니다.",
+          });
+        }
+
         // 알림 등록
         await createUserAlert({
           userId: ctx.user.id,
@@ -132,7 +148,9 @@ export const appRouter = router({
           productUrl: input.productUrl,
           productName: productData.nameKo || productData.name,
           currentPrice: productData.price,
+          alertType: input.alertType,
           thresholdPercent: input.thresholdPercent,
+          targetPrice: input.targetPrice,
         });
 
         return { success: true, product: productData };

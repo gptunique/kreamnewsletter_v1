@@ -6,12 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Bell, BellOff, Trash2, Plus, Loader2 } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+
+type AlertType = "percent_change" | "price_below" | "price_above";
 
 export default function MyAlerts() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [productUrl, setProductUrl] = useState("");
+  const [alertType, setAlertType] = useState<AlertType>("percent_change");
   const [thresholdPercent, setThresholdPercent] = useState(10);
+  const [targetPrice, setTargetPrice] = useState("");
 
   // 알림 목록 조회
   const { data: alerts, isLoading, refetch } = trpc.userAlerts.list.useQuery();
@@ -24,7 +29,9 @@ export default function MyAlerts() {
       });
       setIsDialogOpen(false);
       setProductUrl("");
+      setAlertType("percent_change");
       setThresholdPercent(10);
+      setTargetPrice("");
       refetch();
     },
     onError: (error) => {
@@ -72,7 +79,28 @@ export default function MyAlerts() {
       return;
     }
 
-    createMutation.mutate({ productUrl, thresholdPercent });
+    if (alertType === "percent_change" && !thresholdPercent) {
+      toast.error("입력 오류", {
+        description: "변동률 임계값을 입력해주세요.",
+      });
+      return;
+    }
+
+    if ((alertType === "price_below" || alertType === "price_above") && !targetPrice) {
+      toast.error("입력 오류", {
+        description: "목표 가격을 입력해주세요.",
+      });
+      return;
+    }
+
+    const payload: any = { productUrl, alertType };
+    if (alertType === "percent_change") {
+      payload.thresholdPercent = thresholdPercent;
+    } else {
+      payload.targetPrice = parseInt(targetPrice);
+    }
+
+    createMutation.mutate(payload);
   };
 
   const handleDelete = (alertId: number) => {
@@ -139,20 +167,64 @@ export default function MyAlerts() {
                 </div>
 
                 <div>
-                  <Label htmlFor="threshold">알림 임계값 (%)</Label>
-                  <Input
-                    id="threshold"
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={thresholdPercent}
-                    onChange={(e) => setThresholdPercent(parseInt(e.target.value) || 10)}
-                    className="bg-[var(--bg-primary)] border-[var(--border)] text-[var(--text-primary)]"
-                  />
-                  <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    가격이 {thresholdPercent}% 이상 변동되면 알림을 받습니다
-                  </p>
+                  <Label>알림 타입</Label>
+                  <RadioGroup value={alertType} onValueChange={(value: AlertType) => setAlertType(value)} className="mt-2">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="percent_change" id="percent_change" />
+                      <Label htmlFor="percent_change" className="font-normal cursor-pointer">
+                        가격 변동률 알림
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="price_below" id="price_below" />
+                      <Label htmlFor="price_below" className="font-normal cursor-pointer">
+                        목표 가격 이하 알림
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="price_above" id="price_above" />
+                      <Label htmlFor="price_above" className="font-normal cursor-pointer">
+                        목표 가격 이상 알림
+                      </Label>
+                    </div>
+                  </RadioGroup>
                 </div>
+
+                {alertType === "percent_change" ? (
+                  <div>
+                    <Label htmlFor="threshold">알림 임계값 (%)</Label>
+                    <Input
+                      id="threshold"
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={thresholdPercent}
+                      onChange={(e) => setThresholdPercent(parseInt(e.target.value) || 10)}
+                      className="bg-[var(--bg-primary)] border-[var(--border)] text-[var(--text-primary)]"
+                    />
+                    <p className="text-xs text-[var(--text-secondary)] mt-1">
+                      가격이 {thresholdPercent}% 이상 변동되면 알림을 받습니다
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <Label htmlFor="targetPrice">
+                      목표 가격 ({alertType === "price_below" ? "이하" : "이상"})
+                    </Label>
+                    <Input
+                      id="targetPrice"
+                      type="number"
+                      min="0"
+                      placeholder="예: 100000"
+                      value={targetPrice}
+                      onChange={(e) => setTargetPrice(e.target.value)}
+                      className="bg-[var(--bg-primary)] border-[var(--border)] text-[var(--text-primary)]"
+                    />
+                    <p className="text-xs text-[var(--text-secondary)] mt-1">
+                      가격이 {alertType === "price_below" ? "이 가격 이하로 떨어지면" : "이 가격 이상 올라가면"} 알림을 받습니다
+                    </p>
+                  </div>
+                )}
 
                 <Button
                   onClick={handleCreate}
@@ -219,10 +291,14 @@ export default function MyAlerts() {
                       </p>
                     </div>
 
-                    {/* 알림 임계값 */}
+                    {/* 알림 조건 */}
                     <div>
-                      <p className="text-sm text-[var(--text-secondary)]">알림 임계값</p>
-                      <p className="text-sm font-medium">{alert.thresholdPercent}% 이상 변동</p>
+                      <p className="text-sm text-[var(--text-secondary)]">알림 조건</p>
+                      <p className="text-sm font-medium">
+                        {alert.alertType === "percent_change" && `${alert.thresholdPercent}% 이상 변동`}
+                        {alert.alertType === "price_below" && `${alert.targetPrice?.toLocaleString()}원 이하`}
+                        {alert.alertType === "price_above" && `${alert.targetPrice?.toLocaleString()}원 이상`}
+                      </p>
                     </div>
 
                     {/* 마지막 알림 시간 */}
