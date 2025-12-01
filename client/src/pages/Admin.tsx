@@ -94,7 +94,7 @@ export default function AdminDashboard() {
             <CardDescription>자주 사용하는 관리 기능</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Link href="/admin/users">
                 <Button variant="outline" className="w-full justify-start">
                   <Users className="w-4 h-4 mr-2" />
@@ -105,6 +105,12 @@ export default function AdminDashboard() {
                 <Button variant="outline" className="w-full justify-start">
                   <Bell className="w-4 h-4 mr-2" />
                   알림 관리
+                </Button>
+              </Link>
+              <Link href="/admin/products">
+                <Button variant="outline" className="w-full justify-start">
+                  <Package className="w-4 h-4 mr-2" />
+                  제품 관리
                 </Button>
               </Link>
               <Link href="/admin/scraping">

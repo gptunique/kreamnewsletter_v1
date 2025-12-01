@@ -609,3 +609,39 @@ export async function bulkDeleteAlerts(alertIds: number[]) {
 
   return { success: true, count: alertIds.length };
 }
+
+/**
+ * 제품 정보 수정 (관리자용)
+ */
+export async function updateProduct(productId: number, updates: { name?: string; nameKo?: string; thumbnailUrl?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(products).set(updates).where(eq(products.id, productId));
+
+  return { success: true };
+}
+
+/**
+ * 전체 제품 목록 조회 (관리자용)
+ */
+export async function getAllProducts(limit: number = 100) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return await db
+    .select({
+      id: products.id,
+      kreamId: products.kreamId,
+      brand: products.brand,
+      name: products.name,
+      nameKo: products.nameKo,
+      thumbnailUrl: products.thumbnailUrl,
+      detailUrl: products.detailUrl,
+      category: products.category,
+      createdAt: products.createdAt,
+    })
+    .from(products)
+    .orderBy(desc(products.createdAt))
+    .limit(limit);
+}

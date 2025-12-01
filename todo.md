@@ -140,3 +140,12 @@
 - [x] 일괄 작업 버튼 UI 추가
 - [x] 선택된 알림 개수 표시
 - [x] Vitest 테스트 작성
+
+## Vercel Deployment Guide
+- [x] Vercel 배포 가이드 문서 작성 (DEPLOYMENT.md)
+
+## Product Management Feature
+- [x] 제품 정보 수정 API 구현 (이름, 이미지)
+- [x] 관리자 제품 목록 페이지 구현
+- [x] 제품 수정 다이얼로그 UI 구현
+- [x] Vitest 테스트 작성

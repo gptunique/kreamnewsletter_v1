@@ -257,6 +257,34 @@ export const appRouter = router({
         const { bulkDeleteAlerts } = await import("./db");
         return await bulkDeleteAlerts(input.alertIds);
       }),
+
+    // 전체 제품 목록 조회
+    products: adminProcedure
+      .input(
+        z.object({
+          limit: z.number().optional().default(100),
+        })
+      )
+      .query(async ({ input }) => {
+        const { getAllProducts } = await import("./db");
+        return await getAllProducts(input.limit);
+      }),
+
+    // 제품 정보 수정
+    updateProduct: adminProcedure
+      .input(
+        z.object({
+          productId: z.number(),
+          name: z.string().optional(),
+          nameKo: z.string().optional(),
+          thumbnailUrl: z.string().url().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { updateProduct } = await import("./db");
+        const { productId, ...updates } = input;
+        return await updateProduct(productId, updates);
+      }),
   }),
 
   scraper: router({
