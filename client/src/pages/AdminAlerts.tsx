@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, TrendingUp, TrendingDown, Activity } from "lucide-react";
+import { ArrowLeft, TrendingUp, TrendingDown, Activity, Trash2, BellOff } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { toast } from "sonner";
 import {
   Table,
   TableBody,
@@ -14,8 +17,61 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminAlerts() {
+  const [selectedAlerts, setSelectedAlerts] = useState<number[]>([]);
   const { data: stats, isLoading: statsLoading } = trpc.admin.alertStats.useQuery();
-  const { data: alerts, isLoading: alertsLoading } = trpc.admin.allAlerts.useQuery();
+  const { data: alerts, isLoading: alertsLoading, refetch } = trpc.admin.allAlerts.useQuery();
+
+  const bulkDeactivateMutation = trpc.admin.bulkDeactivateAlerts.useMutation({
+    onSuccess: (result) => {
+      toast.success(`${result.count}개 알림 비활성화 완료`);
+      setSelectedAlerts([]);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error("비활성화 실패", { description: error.message });
+    },
+  });
+
+  const bulkDeleteMutation = trpc.admin.bulkDeleteAlerts.useMutation({
+    onSuccess: (result) => {
+      toast.success(`${result.count}개 알림 삭제 완료`);
+      setSelectedAlerts([]);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error("삭제 실패", { description: error.message });
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked && alerts) {
+      setSelectedAlerts(alerts.map((alert) => alert.id));
+    } else {
+      setSelectedAlerts([]);
+    }
+  };
+
+  const handleSelectAlert = (alertId: number, checked: boolean) => {
+    if (checked) {
+      setSelectedAlerts([...selectedAlerts, alertId]);
+    } else {
+      setSelectedAlerts(selectedAlerts.filter((id) => id !== alertId));
+    }
+  };
+
+  const handleBulkDeactivate = () => {
+    if (selectedAlerts.length === 0) return;
+    if (confirm(`선택한 ${selectedAlerts.length}개 알림을 비활성화하시겠습니까?`)) {
+      bulkDeactivateMutation.mutate({ alertIds: selectedAlerts });
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedAlerts.length === 0) return;
+    if (confirm(`선택한 ${selectedAlerts.length}개 알림을 영구적으로 삭제하시겠습니까?`)) {
+      bulkDeleteMutation.mutate({ alertIds: selectedAlerts });
+    }
+  };
 
   const getAlertTypeLabel = (type: string) => {
     switch (type) {
@@ -116,8 +172,37 @@ export default function AdminAlerts() {
         {/* 알림 목록 */}
         <Card className="bg-[var(--bg-secondary)] border-[var(--border)]">
           <CardHeader>
-            <CardTitle>최근 알림 목록 (최대 100개)</CardTitle>
-            <CardDescription>사용자별 등록된 알림 현황</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>최근 알림 목록 (최대 100개)</CardTitle>
+                <CardDescription>사용자별 등록된 알림 현황</CardDescription>
+              </div>
+              {selectedAlerts.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-[var(--text-secondary)]">
+                    {selectedAlerts.length}개 선택됨
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkDeactivate}
+                    disabled={bulkDeactivateMutation.isPending}
+                  >
+                    <BellOff className="w-4 h-4 mr-2" />
+                    비활성화
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleBulkDelete}
+                    disabled={bulkDeleteMutation.isPending}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    삭제
+                  </Button>
+                </div>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             {alertsLoading ? (
@@ -129,6 +214,12 @@ export default function AdminAlerts() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-12">
+                        <Checkbox
+                          checked={alerts && selectedAlerts.length === alerts.length}
+                          onCheckedChange={handleSelectAll}
+                        />
+                      </TableHead>
                       <TableHead>ID</TableHead>
                       <TableHead>사용자</TableHead>
                       <TableHead>제품명</TableHead>
@@ -142,6 +233,12 @@ export default function AdminAlerts() {
                   <TableBody>
                     {alerts?.map((alert) => (
                       <TableRow key={alert.id}>
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedAlerts.includes(alert.id)}
+                            onCheckedChange={(checked) => handleSelectAlert(alert.id, checked as boolean)}
+                          />
+                        </TableCell>
                         <TableCell className="font-medium">{alert.id}</TableCell>
                         <TableCell>
                           <div>

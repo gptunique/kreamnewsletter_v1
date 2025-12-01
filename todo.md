@@ -132,3 +132,11 @@
 - [x] 알림 통계 대시보드 UI
 - [x] 스크래핑 관리 UI
 - [x] Vitest 테스트 작성
+
+## Bulk Alert Management Feature
+- [x] 일괄 비활성화 API 구현
+- [x] 일괄 삭제 API 구현
+- [x] 알림 목록에 체크박스 추가
+- [x] 일괄 작업 버튼 UI 추가
+- [x] 선택된 알림 개수 표시
+- [x] Vitest 테스트 작성

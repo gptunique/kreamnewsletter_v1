@@ -581,3 +581,31 @@ export async function getDashboardStats() {
     recentScrapings,
   };
 }
+
+/**
+ * 알림 일괄 비활성화 (관리자용)
+ */
+export async function bulkDeactivateAlerts(alertIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (alertIds.length === 0) return { success: true, count: 0 };
+
+  await db.update(userAlerts).set({ isActive: 0 }).where(sql`${userAlerts.id} IN (${sql.join(alertIds, sql`, `)})`);
+
+  return { success: true, count: alertIds.length };
+}
+
+/**
+ * 알림 일괄 삭제 (관리자용)
+ */
+export async function bulkDeleteAlerts(alertIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (alertIds.length === 0) return { success: true, count: 0 };
+
+  await db.delete(userAlerts).where(sql`${userAlerts.id} IN (${sql.join(alertIds, sql`, `)})`);
+
+  return { success: true, count: alertIds.length };
+}

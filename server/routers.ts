@@ -233,6 +233,30 @@ export const appRouter = router({
       const { getDashboardStats } = await import("./db");
       return await getDashboardStats();
     }),
+
+    // 알림 일괄 비활성화
+    bulkDeactivateAlerts: adminProcedure
+      .input(
+        z.object({
+          alertIds: z.array(z.number()).min(1),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { bulkDeactivateAlerts } = await import("./db");
+        return await bulkDeactivateAlerts(input.alertIds);
+      }),
+
+    // 알림 일괄 삭제
+    bulkDeleteAlerts: adminProcedure
+      .input(
+        z.object({
+          alertIds: z.array(z.number()).min(1),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { bulkDeleteAlerts } = await import("./db");
+        return await bulkDeleteAlerts(input.alertIds);
+      }),
   }),
 
   scraper: router({
