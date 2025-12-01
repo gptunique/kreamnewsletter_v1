@@ -404,3 +404,180 @@ export async function getAllActiveAlerts() {
 
   return result;
 }
+
+/**
+ * 모든 사용자 조회 (관리자용)
+ */
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: users.id,
+      openId: users.openId,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .orderBy(desc(users.createdAt));
+
+  return result;
+}
+
+/**
+ * 사용자 역할 변경 (관리자용)
+ */
+export async function updateUserRole(userId: number, role: "admin" | "user") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+  return { success: true };
+}
+
+/**
+ * 알림 통계 조회 (관리자용)
+ */
+export async function getAlertStats() {
+  const db = await getDb();
+  if (!db) return { total: 0, active: 0, byType: {} };
+
+  // 전체 알림 수
+  const totalResult = await db.select({ count: sql<number>`count(*)` }).from(userAlerts);
+  const total = totalResult[0]?.count || 0;
+
+  // 활성 알림 수
+  const activeResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(userAlerts)
+    .where(eq(userAlerts.isActive, 1));
+  const active = activeResult[0]?.count || 0;
+
+  // 타입별 알림 수
+  const byTypeResult = await db
+    .select({
+      alertType: userAlerts.alertType,
+      count: sql<number>`count(*)`,
+    })
+    .from(userAlerts)
+    .groupBy(userAlerts.alertType);
+
+  const byType = byTypeResult.reduce(
+    (acc, row) => {
+      acc[row.alertType] = row.count;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+
+  return { total, active, byType };
+}
+
+/**
+ * 전체 알림 목록 조회 (관리자용)
+ */
+export async function getAllAlertsForAdmin() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: userAlerts.id,
+      userId: userAlerts.userId,
+      userName: users.name,
+      userEmail: users.email,
+      productName: userAlerts.productName,
+      productUrl: userAlerts.productUrl,
+      currentPrice: userAlerts.currentPrice,
+      alertType: userAlerts.alertType,
+      thresholdPercent: userAlerts.thresholdPercent,
+      targetPrice: userAlerts.targetPrice,
+      isActive: userAlerts.isActive,
+      lastNotifiedAt: userAlerts.lastNotifiedAt,
+      createdAt: userAlerts.createdAt,
+    })
+    .from(userAlerts)
+    .innerJoin(users, eq(userAlerts.userId, users.id))
+    .orderBy(desc(userAlerts.createdAt))
+    .limit(100);
+
+  return result;
+}
+
+/**
+ * 스크래핑 히스토리 조회 (관리자용)
+ */
+export async function getScrapingHistory(limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: dailySnapshots.id,
+      snapshotDate: dailySnapshots.snapshotDate,
+      createdAt: dailySnapshots.createdAt,
+    })
+    .from(dailySnapshots)
+    .orderBy(desc(dailySnapshots.createdAt))
+    .limit(limit);
+
+  // data 필드를 파싱하여 제품 수 계산
+  return result.map((row) => ({
+    ...row,
+    totalProducts: 0, // data JSON을 파싱하면 실제 개수를 얻을 수 있음
+  }));
+}
+
+/**
+ * 대시보드 통계 조회 (관리자용)
+ */
+export async function getDashboardStats() {
+  const db = await getDb();
+  if (!db)
+    return {
+      totalUsers: 0,
+      totalAlerts: 0,
+      activeAlerts: 0,
+      totalProducts: 0,
+      recentScrapings: 0,
+    };
+
+  // 전체 사용자 수
+  const usersResult = await db.select({ count: sql<number>`count(*)` }).from(users);
+  const totalUsers = usersResult[0]?.count || 0;
+
+  // 전체 알림 수
+  const alertsResult = await db.select({ count: sql<number>`count(*)` }).from(userAlerts);
+  const totalAlerts = alertsResult[0]?.count || 0;
+
+  // 활성 알림 수
+  const activeAlertsResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(userAlerts)
+    .where(eq(userAlerts.isActive, 1));
+  const activeAlerts = activeAlertsResult[0]?.count || 0;
+
+  // 전체 제품 수
+  const productsResult = await db.select({ count: sql<number>`count(*)` }).from(products);
+  const totalProducts = productsResult[0]?.count || 0;
+
+  // 최근 7일 스크래핑 수
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const recentScrapingsResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(dailySnapshots)
+    .where(sql`${dailySnapshots.createdAt} >= ${sevenDaysAgo}`);
+  const recentScrapings = recentScrapingsResult[0]?.count || 0;
+
+  return {
+    totalUsers,
+    totalAlerts,
+    activeAlerts,
+    totalProducts,
+    recentScrapings,
+  };
+}

@@ -6,6 +6,10 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import MyAlerts from "./pages/MyAlerts";
+import Admin from "./pages/Admin";
+import AdminUsers from "./pages/AdminUsers";
+import AdminAlerts from "./pages/AdminAlerts";
+import AdminScraping from "./pages/AdminScraping";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -13,6 +17,10 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/my-alerts"} component={MyAlerts} />
+      <Route path={"/admin"} component={Admin} />
+      <Route path={"/admin/users"} component={AdminUsers} />
+      <Route path={"/admin/alerts"} component={AdminAlerts} />
+      <Route path={"/admin/scraping"} component={AdminScraping} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

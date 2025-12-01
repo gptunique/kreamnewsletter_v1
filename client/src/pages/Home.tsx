@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp, Search, Bell } from "lucide-react";
+import { LayoutGrid, List, Loader2, RefreshCw, Edit, TrendingUp, Search, Bell, Shield } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { PriceHistoryChart } from "@/components/PriceHistoryChart";
@@ -157,6 +157,14 @@ export default function Home() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              {user && user.role === "admin" && (
+                <Link href="/admin">
+                  <Button variant="outline">
+                    <Shield className="w-4 h-4 mr-2" />
+                    관리자
+                  </Button>
+                </Link>
+              )}
               {user && (
                 <Link href="/my-alerts">
                   <Button

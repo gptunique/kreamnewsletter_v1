@@ -5,6 +5,17 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 
+// 관리자 전용 프로시저
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required",
+    });
+  }
+  return next({ ctx });
+});
+
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
@@ -171,6 +182,57 @@ export const appRouter = router({
         const { toggleUserAlert } = await import("./db");
         return await toggleUserAlert(input.alertId, ctx.user.id);
       }),
+  }),
+
+  admin: router({
+    // 사용자 목록 조회
+    users: adminProcedure.query(async () => {
+      const { getAllUsers } = await import("./db");
+      return await getAllUsers();
+    }),
+
+    // 사용자 역할 변경
+    updateUserRole: adminProcedure
+      .input(
+        z.object({
+          userId: z.number(),
+          role: z.enum(["admin", "user"]),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { updateUserRole } = await import("./db");
+        return await updateUserRole(input.userId, input.role);
+      }),
+
+    // 알림 통계
+    alertStats: adminProcedure.query(async () => {
+      const { getAlertStats } = await import("./db");
+      return await getAlertStats();
+    }),
+
+    // 전체 알림 목록
+    allAlerts: adminProcedure.query(async () => {
+      const { getAllAlertsForAdmin } = await import("./db");
+      return await getAllAlertsForAdmin();
+    }),
+
+    // 스크래핑 히스토리
+    scrapingHistory: adminProcedure
+      .input(
+        z.object({
+          limit: z.number().optional().default(50),
+        })
+      )
+      .query(async ({ input }) => {
+        const { getScrapingHistory } = await import("./db");
+        return await getScrapingHistory(input.limit);
+      }),
+
+    // 대시보드 통계
+    dashboardStats: adminProcedure.query(async () => {
+      const { getDashboardStats } = await import("./db");
+      return await getDashboardStats();
+    }),
   }),
 
   scraper: router({
