@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
-import { ArrowLeft, Edit, Package } from "lucide-react";
+import { ArrowLeft, Edit, Package, Upload } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -39,6 +39,8 @@ interface Product {
 export default function AdminProducts() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editForm, setEditForm] = useState({ name: "", nameKo: "", thumbnailUrl: "" });
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: products, isLoading, refetch } = trpc.admin.products.useQuery({ limit: 100 });
 
@@ -53,6 +55,19 @@ export default function AdminProducts() {
     },
   });
 
+  const uploadImageMutation = trpc.admin.uploadProductImage.useMutation({
+    onSuccess: (data) => {
+      toast.success("이미지 업로드 성공");
+      setEditForm({ ...editForm, thumbnailUrl: data.url });
+      setUploadingImage(false);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error("업로드 실패", { description: error.message });
+      setUploadingImage(false);
+    },
+  });
+
   const handleEditClick = (product: Product) => {
     setEditingProduct(product);
     setEditForm({
@@ -60,6 +75,37 @@ export default function AdminProducts() {
       nameKo: product.nameKo || "",
       thumbnailUrl: product.thumbnailUrl || "",
     });
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !editingProduct) return;
+
+    // 이미지 파일만 허용
+    if (!file.type.startsWith("image/")) {
+      toast.error("이미지 파일만 업로드 가능합니다");
+      return;
+    }
+
+    // 파일 크기 제한 (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("파일 크기는 5MB 이하여야 합니다");
+      return;
+    }
+
+    setUploadingImage(true);
+
+    // 파일을 Base64로 변환
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target?.result as string;
+      uploadImageMutation.mutate({
+        productId: editingProduct.id,
+        imageBase64: base64,
+        mimeType: file.type,
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSave = () => {
@@ -169,7 +215,7 @@ export default function AdminProducts() {
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>제품 정보 수정</DialogTitle>
-            <DialogDescription>제품명과 이미지 URL을 수정할 수 있습니다</DialogDescription>
+            <DialogDescription>제품명과 이미지를 수정할 수 있습니다</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
@@ -207,8 +253,33 @@ export default function AdminProducts() {
               />
             </div>
 
+            {/* 이미지 업로드 */}
             <div className="grid gap-2">
-              <Label htmlFor="thumbnailUrl">이미지 URL</Label>
+              <Label>이미지 업로드</Label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingImage}
+                className="w-full"
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                {uploadingImage ? "업로드 중..." : "이미지 파일 선택"}
+              </Button>
+              <p className="text-xs text-[var(--text-secondary)]">
+                이미지 파일을 선택하면 자동으로 S3에 업로드됩니다 (5MB 이하)
+              </p>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="thumbnailUrl">이미지 URL (직접 입력)</Label>
               <Input
                 id="thumbnailUrl"
                 value={editForm.thumbnailUrl}
@@ -216,7 +287,7 @@ export default function AdminProducts() {
                 placeholder="https://example.com/image.jpg"
               />
               <p className="text-xs text-[var(--text-secondary)]">
-                KREAM 제품 이미지 URL 또는 외부 이미지 URL을 입력하세요
+                또는 KREAM 제품 이미지 URL을 직접 입력하세요
               </p>
             </div>
           </div>

@@ -285,6 +285,34 @@ export const appRouter = router({
         const { productId, ...updates } = input;
         return await updateProduct(productId, updates);
       }),
+
+    // 제품 이미지 업로드
+    uploadProductImage: adminProcedure
+      .input(
+        z.object({
+          productId: z.number(),
+          imageBase64: z.string(),
+          mimeType: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { storagePut } = await import("./storage");
+        const { updateProduct } = await import("./db");
+
+        // Base64 디코딩
+        const base64Data = input.imageBase64.replace(/^data:image\/\w+;base64,/, "");
+        const buffer = Buffer.from(base64Data, "base64");
+
+        // S3에 업로드 (랜덤 suffix 추가하여 열거 방지)
+        const randomSuffix = Math.random().toString(36).substring(2, 15);
+        const fileKey = `product-images/${input.productId}-${randomSuffix}.${input.mimeType.split("/")[1]}`;
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+
+        // 제품 정보 업데이트
+        await updateProduct(input.productId, { thumbnailUrl: url });
+
+        return { success: true, url };
+      }),
   }),
 
   scraper: router({
