@@ -40,6 +40,7 @@ export default function AdminProducts() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editForm, setEditForm] = useState({ name: "", nameKo: "", thumbnailUrl: "" });
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: products, isLoading, refetch } = trpc.admin.products.useQuery({ limit: 100 });
@@ -77,9 +78,8 @@ export default function AdminProducts() {
     });
   };
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file || !editingProduct) return;
+  const processFile = (file: File) => {
+    if (!editingProduct) return;
 
     // 이미지 파일만 허용
     if (!file.type.startsWith("image/")) {
@@ -106,6 +106,35 @@ export default function AdminProducts() {
       });
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    processFile(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      processFile(files[0]); // 첫 번째 파일만 처리
+    }
   };
 
   const handleSave = () => {
@@ -253,7 +282,7 @@ export default function AdminProducts() {
               />
             </div>
 
-            {/* 이미지 업로드 */}
+            {/* 이미지 업로드 - 드래그 앤 드롭 */}
             <div className="grid gap-2">
               <Label>이미지 업로드</Label>
               <input
@@ -263,19 +292,35 @@ export default function AdminProducts() {
                 onChange={handleFileSelect}
                 className="hidden"
               />
-              <Button
-                type="button"
-                variant="outline"
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingImage}
-                className="w-full"
+                className={`
+                  border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all
+                  ${isDragging 
+                    ? "border-[var(--accent-lime)] bg-[var(--accent-lime)]/10" 
+                    : "border-[var(--border)] hover:border-[var(--accent-lime)]/50"
+                  }
+                  ${uploadingImage ? "opacity-50 cursor-not-allowed" : ""}
+                `}
               >
-                <Upload className="w-4 h-4 mr-2" />
-                {uploadingImage ? "업로드 중..." : "이미지 파일 선택"}
-              </Button>
-              <p className="text-xs text-[var(--text-secondary)]">
-                이미지 파일을 선택하면 자동으로 S3에 업로드됩니다 (5MB 이하)
-              </p>
+                <Upload className={`w-12 h-12 mx-auto mb-4 ${
+                  isDragging ? "text-[var(--accent-lime)]" : "text-[var(--text-secondary)]"
+                }`} />
+                <p className="text-sm font-medium text-[var(--text-primary)] mb-2">
+                  {uploadingImage 
+                    ? "업로드 중..." 
+                    : isDragging 
+                      ? "여기에 드롭하세요" 
+                      : "이미지를 드래그하거나 클릭하세요"
+                  }
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  PNG, JPG, GIF 등 (5MB 이하)
+                </p>
+              </div>
             </div>
 
             <div className="grid gap-2">
