@@ -36,6 +36,13 @@
       "when": 1764570163567,
       "tag": "0004_hot_bloodstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1764988228365,
+      "tag": "0005_lyrical_whiplash",
+      "breakpoints": true
     }
   ]
 }

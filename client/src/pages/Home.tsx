@@ -234,36 +234,77 @@ export default function Home() {
           </div>
 
           {/* Scrape Controls */}
-          <div className="flex gap-2 mt-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleScrape("mock")}
-              disabled={scrapeMutation.isPending}
-            >
-              {scrapeMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              ) : (
-                <RefreshCw className="w-4 h-4 mr-2" />
-              )}
-              Mock 데이터
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleScrape("realtime")}
-              disabled={scrapeMutation.isPending}
-            >
-              실시간 가격 조회
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleScrape("popular")}
-              disabled={scrapeMutation.isPending}
-            >
-              인기 페이지 스크래핑
-            </Button>
+          <div className="space-y-3 mt-4">
+            <div className="text-sm text-muted-foreground">
+              데이터 수집 방법을 선택하세요:
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleScrape("realtime")}
+                      disabled={scrapeMutation.isPending}
+                      className="flex-1 min-w-[140px]"
+                    >
+                      {scrapeMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                      )}
+                      즉시 스크래핑
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>느리지만 최신 데이터 (2-3분 소요)</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleScrape("popular")}
+                      disabled={scrapeMutation.isPending}
+                      className="flex-1 min-w-[140px]"
+                    >
+                      인기 페이지 스크래핑
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>KREAM 인기 페이지에서 직접 수집 (1-2분)</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleScrape("mock")}
+                      disabled={scrapeMutation.isPending}
+                      className="flex-1 min-w-[140px]"
+                    >
+                      Mock 데이터 (테스트)
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>즉시 테스트 데이터 로드</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            
+            <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-md">
+              <strong>팁:</strong> 자동 스크래핑은 매 6시간마다 (3시, 9시, 15시, 21시) 자동으로 실행됩니다.
+            </div>
           </div>
         </div>
       </header>
@@ -275,8 +316,8 @@ export default function Home() {
             <p className="text-muted-foreground mb-4">
               아직 데이터가 없습니다. 스크래핑을 시작해주세요.
             </p>
-            <Button onClick={() => handleScrape("mock")}>
-              Mock 데이터로 시작하기
+            <Button onClick={() => handleScrape("realtime")}>
+              실시간 스크래핑 시작하기
             </Button>
           </div>
         ) : filteredRankings.length === 0 ? (

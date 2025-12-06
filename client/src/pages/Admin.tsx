@@ -1,6 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Bell, Package, Activity } from "lucide-react";
+import { Users, Bell, Package, Activity, Clock } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 
@@ -47,6 +47,14 @@ export default function AdminDashboard() {
       description: "최근 7일",
       link: "/admin/scraping",
       color: "text-orange-500",
+    },
+    {
+      title: "스케줄러 설정",
+      value: "자동",
+      icon: Clock,
+      description: "자동 스크래핑 관리",
+      link: "/admin/scheduler",
+      color: "text-cyan-500",
     },
   ];
 

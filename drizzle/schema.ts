@@ -100,3 +100,38 @@ export const userAlerts = mysqlTable("userAlerts", {
 
 export type UserAlert = typeof userAlerts.$inferSelect;
 export type InsertUserAlert = typeof userAlerts.$inferInsert;
+/**
+ * 스케줄러 설정 테이블
+ * 자동 스크래핑 스케줄 설정을 저장
+ */
+export const schedulerConfig = mysqlTable("schedulerConfig", {
+  id: int("id").autoincrement().primaryKey(),
+  enabled: int("enabled").default(1).notNull(), // 1: 활성, 0: 비활성
+  interval: varchar("interval", { length: 50 }).default("6hours").notNull(), // "6hours", "daily", "weekly"
+  lastRun: timestamp("lastRun"),
+  nextRun: timestamp("nextRun"),
+  mode: varchar("mode", { length: 20 }).default("realtime").notNull(), // "mock", "realtime", "popular"
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SchedulerConfig = typeof schedulerConfig.$inferSelect;
+export type InsertSchedulerConfig = typeof schedulerConfig.$inferInsert;
+
+/**
+ * 스크래핑 히스토리 테이블
+ * 모든 스크래핑 작업의 이력을 추적
+ */
+export const scrapingHistory = mysqlTable("scrapingHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  mode: varchar("mode", { length: 20 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull(), // "success", "failed", "partial"
+  itemsScraped: int("itemsScraped").default(0),
+  errorMessage: varchar("errorMessage", { length: 500 }),
+  duration: int("duration"), // in seconds
+  triggeredBy: varchar("triggeredBy", { length: 50 }).default("manual"), // "manual", "scheduled", "api"
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ScrapingHistory = typeof scrapingHistory.$inferSelect;
+export type InsertScrapingHistory = typeof scrapingHistory.$inferInsert;

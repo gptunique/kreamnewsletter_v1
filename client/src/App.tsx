@@ -11,6 +11,7 @@ import AdminUsers from "./pages/AdminUsers";
 import AdminAlerts from "./pages/AdminAlerts";
 import AdminScraping from "./pages/AdminScraping";
 import AdminProducts from "./pages/AdminProducts";
+import SchedulerSettings from "./pages/SchedulerSettings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -23,6 +24,7 @@ function Router() {
       <Route path={"/admin/alerts"} component={AdminAlerts} />
       <Route path={"/admin/products"} component={AdminProducts} />
       <Route path={"/admin/scraping"} component={AdminScraping} />
+      <Route path={"/admin/scheduler"} component={SchedulerSettings} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

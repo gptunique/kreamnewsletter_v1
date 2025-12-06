@@ -313,6 +313,50 @@ export const appRouter = router({
 
         return { success: true, url };
       }),
+
+    // 스케줄러 설정 조회
+    schedulerConfig: adminProcedure.query(async () => {
+      const { getSchedulerConfig } = await import("./scheduler-api");
+      return await getSchedulerConfig();
+    }),
+
+    // 스케줄러 설정 업데이트
+    updateSchedulerConfig: adminProcedure
+      .input(
+        z.object({
+          enabled: z.boolean().optional(),
+          interval: z.enum(["6hours", "daily", "weekly"]).optional(),
+          mode: z.enum(["mock", "realtime", "popular"]).optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { updateSchedulerConfig, calculateNextRun } = await import("./scheduler-api");
+        
+        const updateData: any = {
+          enabled: input.enabled,
+          interval: input.interval,
+          mode: input.mode,
+        };
+        
+        // 주기가 변경되면 다음 실행 시간 재계산
+        if (input.interval) {
+          updateData.nextRun = calculateNextRun(input.interval);
+        }
+        
+        return await updateSchedulerConfig(updateData);
+      }),
+
+    // 스크래핑 히스토리 조회 (스케줄러용)
+    schedulerHistory: adminProcedure
+      .input(
+        z.object({
+          limit: z.number().optional().default(20),
+        })
+      )
+      .query(async ({ input }) => {
+        const { getScrapingHistory } = await import("./scheduler-api");
+        return await getScrapingHistory(input.limit);
+      }),
   }),
 
   scraper: router({
