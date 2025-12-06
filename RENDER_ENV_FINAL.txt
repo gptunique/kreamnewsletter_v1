@@ -1,0 +1,20 @@
+# Render.com Environment Variables (Final)
+# Copy each line below and paste into Render dashboard
+
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=mysql://root:ozBvZgAgzibNWLxYjMUOZJXKSbfZKpmD@switchyard.proxy.rlwy.net:58854/railway
+JWT_SECRET=kream-newsletter-secret-key-2024-production-railway
+OAUTH_CLIENT_ID=your-client-id-from-provider
+OAUTH_CLIENT_SECRET=your-client-secret-from-provider
+OAUTH_SERVER_URL=https://api.manus.im
+OWNER_NAME=gptunique
+OWNER_OPEN_ID=your-manus-open-id
+BUILT_IN_FORGE_API_URL=https://api.manus.im
+BUILT_IN_FORGE_API_KEY=(Manus에서 발급받은 키)
+VITE_APP_TITLE=KREAM Newsletter
+VITE_APP_LOGO=/logo.png
+VITE_APP_ID=
+VITE_FRONTEND_FORGE_API_KEY=
+VITE_FRONTEND_FORGE_API_URL=https://api.manus.im
+VITE_OAUTH_PORTAL_URL=https://auth.manus.im
