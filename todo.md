@@ -188,3 +188,12 @@
 - [x] 다음 스크래핑 예정 시간 표시
 - [x] 로컬 환경에서 테스트
 - [x] 체크포인트 저장 및 배포
+
+## External Deployment to Render.com
+- [ ] 프로젝트 파일 압축 및 다운로드
+- [ ] GitHub 저장소 생성
+- [ ] 코드 푸시 (git init, add, commit, push)
+- [ ] Render.com 웹 서비스 생성
+- [ ] 환경변수 설정 (DATABASE_URL 등)
+- [ ] 빌드 및 배포 확인
+- [ ] 프로덕션 URL 테스트
